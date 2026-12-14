@@ -4,7 +4,7 @@
 PlayerSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 28
-  productGUID: fa3fad0b7cd10bd4c8edacb7d54df733
+  productGUID: 8d1b1ccaaa635c64e9df8f4d918e1ab3
   AndroidProfiler: 0
   AndroidFilterTouchesWhenObscured: 0
   AndroidEnableSustainedPerformanceMode: 0
@@ -687,10 +687,10 @@ PlayerSettings:
   captureStartupLogs: {}
   activeInputHandler: 1
   windowsGamepadBackendHint: 0
-  cloudProjectId: f7e5ac50-3d6e-4ba6-880e-f2c3f840dec5
+  cloudProjectId: b7b79736-4768-45e2-9e9d-5207f62aa5da
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
-  projectName: MergeDropGame 2026-12-14_14-12-44
+  projectName: MergeDropGame 2026-12-14_14-49-29
   organizationId: mlilida0512
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0
