@@ -69,7 +69,7 @@ Slime_T03 (루트)
 ├─ Piece              tier = 3, 기준 반지름 = 0.50
 ├─ SlimeDeform        찌그러짐 계산 (아래 변형 참고)
 └─ Body (자식)        찌그러짐 변형은 이 자식을 스케일한다
-   ├─ PolygonCollider2D  원을 근사한 다각형 (예: 24각형), density 모든 단계 동일, PhysicsMaterial2D bounciness 0
+   ├─ PolygonCollider2D  원을 근사한 다각형 (예: 24각형), density 모든 단계 동일, PhysicsMaterial2D `Data/Slime` (bounciness 0)
    └─ Visual (자식)
       └─ SpriteRenderer  단계별 스프라이트/애니메이션
 ```
@@ -224,7 +224,7 @@ Slime_T03 (루트)
 
 ## 현재 구현과의 차이
 
-코어 구현(커밋 `828691c`)에 슬라임 프리팹화(#9), Input Actions 전환(#10), 게임 상태·이벤트 분리(#34), 머지·드롭 이벤트(#39), 슬라임 변형(#20), 세로 화면(#55)까지 반영한 기준. 아래쪽 화면 흐름부터 빌드까지는 M3·M4 항목이다. 이 차이를 메우는 작업은 이슈로 따로 진행한다.
+코어 구현(커밋 `828691c`)에 슬라임 프리팹화(#9), Input Actions 전환(#10), 게임 상태·이벤트 분리(#34), 머지·드롭 이벤트(#39), 슬라임 변형(#20), 세로 화면(#55), 슬라임 질량(#14)까지 반영한 기준. 아래쪽 화면 흐름부터 빌드까지는 M3·M4 항목이다. 이 차이를 메우는 작업은 이슈로 따로 진행한다.
 
 | 항목 | 현재 구현 | 목표 |
 | --- | --- | --- |
@@ -234,7 +234,7 @@ Slime_T03 (루트)
 | 입력 | Input Actions 에셋 `MergeDropInput`(Aim, Drop, Pause)을 `InputReader`가 소유. Pause는 정의만 있고 미사용, R 키 재시작은 `InputReader`에서 `Keyboard.current`로 임시 유지 (#16에서 제거) | Input Actions 에셋 (Aim, Drop, Pause) |
 | 게임 상태 | `GameState`(Playing, Paused, GameOver)와 `StateChanged`·`ScoreChanged`·`GameEnded` 이벤트, UI는 `ScoreView`·`GameOverView`가 구독. `Paused`로 전환하는 경로 없음 | Pause 액션·일시정지 메뉴로 `Playing` ↔ `Paused` 전환 (#15) |
 | 재시작 | R 키로 언제든 즉시 재시작 | 일시정지 메뉴·결과창의 "다시하기" 버튼으로만 |
-| 질량 | 모든 단계 질량 1 | 밀도 동일(Use Auto Mass), 질량 ∝ 반지름² |
+| 질량 | `Slime_Base`에서 Use Auto Mass, 콜라이더 density 1(Variant 오버라이드 없음), 물리 재질 `Data/Slime.physicsMaterial2D`(bounciness 0, friction 0.4). 질량 ∝ 반지름² | 밀도 동일(Use Auto Mass), 질량 ∝ 반지름² |
 | 1~10단계 점수 | 3, 6, 10, 15, 21, 28, 36, 45, 55, 66 | 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024 |
 | 5~10단계 색 | 청록 → 보라 색상환 | 파랑, 보라, 흰색, 검은색, 무지개, 미러볼 |
 | 물리 | 원을 근사한 24각형 `PolygonCollider2D`(`Body` 자식). `SlimeDeform`이 부딪힘(슬라임·벽·바닥)과 눌림에 따라 접점 법선 방향으로 `Body`를 회전·면적 유지 스케일(최대 40%). 빠르게 퍼지고 출렁임 없이 천천히 복원 | 튕김 없이 콜라이더째 찌그러지는 변형(`PolygonCollider2D`) |
