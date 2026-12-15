@@ -58,7 +58,7 @@ public class DropController : MonoBehaviour
         if (manager.State != GameState.Playing || cooldownLeft > 0f) return;
 
         MoveTo(x);
-        manager.SpawnPiece(currentTier, dropPoint.position);
+        manager.DropPiece(currentTier, dropPoint.position);
 
         currentTier = nextTier;
         nextTier = manager.Config.RandomDropTier();
