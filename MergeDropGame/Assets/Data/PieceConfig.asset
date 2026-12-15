@@ -45,4 +45,4 @@ MonoBehaviour:
     dropWeight: 0
   - prefab: {fileID: 4471431814034449692, guid: 56f719110614ed644a9aefae71ae8c80, type: 3}
     score: 66
-    dropWeight: 0
+    dropWeight: 100

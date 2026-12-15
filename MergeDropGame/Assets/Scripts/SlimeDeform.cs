@@ -14,17 +14,17 @@ using UnityEngine;
 public class SlimeDeform : MonoBehaviour
 {
     [Tooltip("부딪힘·눌림으로 접점 쪽이 들어가는 최대 비율(기준 반지름 대비)")]
-    [SerializeField, Range(0f, 0.6f)] private float maxSquash = 0.4f;
+    [SerializeField, Range(0f, 0.6f)] private float maxSquash = 0.5f;
     [Tooltip("부딪힐 때 법선 방향 상대 속도 1m/s당 들어가는 비율")]
-    [SerializeField, Min(0f)] private float impactSquashPerSpeed = 0.08f;
+    [SerializeField, Min(0f)] private float impactSquashPerSpeed = 0.2f;
     [Tooltip("이 속도(m/s) 미만의 부딪힘은 무시한다. 쌓인 더미의 미세한 접촉으로 떨리지 않게")]
     [SerializeField, Min(0f)] private float minImpactSpeed = 0.3f;
     [Tooltip("받는 접촉 힘이 자기 무게 1배일 때 접점 쪽이 들어가는 비율(눌림). 바닥에 혼자 놓였을 때 이만큼 평평해진다")]
     [SerializeField, Min(0f)] private float squashPerWeight = 0.1f;
     [Tooltip("눌림으로 들어가는 비율의 상한")]
-    [SerializeField, Range(0f, 0.6f)] private float maxPressureSquash = 0.25f;
+    [SerializeField, Range(0f, 0.6f)] private float maxPressureSquash = 0.1f;
     [Tooltip("눌려 들어갈 때의 시간 상수(초). 작을수록 철퍽 빠르게 퍼진다")]
-    [SerializeField, Min(0.001f)] private float spreadTime = 0.06f;
+    [SerializeField, Min(0.001f)] private float spreadTime = 10f;
     [Tooltip("눌린 곳이 원래대로 돌아올 때의 시간 상수(초). 클수록 끈적하게 천천히 모인다")]
     [SerializeField, Min(0.001f)] private float recoverTime = 0.8f;
     [Tooltip("접점에서 얼마나 넓게 평평해지는지. 클수록 접점 바로 앞만 들어간다")]
