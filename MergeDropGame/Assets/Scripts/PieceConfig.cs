@@ -14,19 +14,31 @@ public class PieceConfig : ScriptableObject
         public Piece prefab;
         [Tooltip("이 단계가 머지로 만들어질 때 얻는 점수")]
         [Min(0)] public int score;
+        [Tooltip("드롭 후보 가중치 (0이면 드롭 안 됨)")]
+        [Min(0)] public int dropWeight;
     }
 
     [SerializeField] private Tier[] tiers = Array.Empty<Tier>();
-
-    [Tooltip("드롭 후보가 되는 작은 단계 수 (0단계부터)")]
-    [SerializeField, Min(1)] private int dropTierCount = 5;
 
     public int TierCount => tiers.Length;
     public int MaxTier => tiers.Length - 1;
     public Tier Get(int tier) => tiers[tier];
 
+    /// <summary>
+    /// dropWeight 비율로 드롭할 단계를 뽑는다. 가중치 합이 0이면 0단계.
+    /// </summary>
     public int RandomDropTier()
     {
-        return UnityEngine.Random.Range(0, Mathf.Min(dropTierCount, tiers.Length));
+        int total = 0;
+        foreach (var t in tiers) total += t.dropWeight;
+        if (total <= 0) return 0;
+
+        int roll = UnityEngine.Random.Range(0, total);
+        for (int i = 0; i < tiers.Length; i++)
+        {
+            roll -= tiers[i].dropWeight;
+            if (roll < 0) return i;
+        }
+        return 0;
     }
 }

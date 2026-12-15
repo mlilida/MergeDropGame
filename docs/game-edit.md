@@ -224,9 +224,9 @@ Slime_T03 (루트)
 
 | 항목 | 현재 구현 | 목표 |
 | --- | --- | --- |
-| 단계 데이터 | `PieceConfig.Tier` = 프리팹, 점수 / `dropTierCount` | `PieceConfig.Tier` = 프리팹, 점수, 드롭 가중치 |
+| 단계 데이터 | `PieceConfig.Tier` = 프리팹, 점수, 드롭 가중치(`dropWeight`) | `PieceConfig.Tier` = 프리팹, 점수, 드롭 가중치 |
 | 외형 | 프리팹마다 원 스프라이트 하나에 단색 (11~15단계 프리팹은 회색 임시값) | 단계별 슬라임 외형(무지개·미러볼 포함) |
-| 드롭 확률 | 0~4단계 균등 | `dropWeight` 가중치 |
+| 드롭 확률 | `dropWeight` 가중치 (0~4단계 30, 25, 20, 15, 10) | `dropWeight` 가중치 |
 | 입력 | Input Actions 에셋 `MergeDropInput`(Aim, Drop, Pause)을 `InputReader`가 소유. Pause는 정의만 있고 미사용, R 키 재시작은 `InputReader`에서 `Keyboard.current`로 임시 유지 (#16에서 제거) | Input Actions 에셋 (Aim, Drop, Pause) |
 | 게임 상태 | `GameState`(Playing, Paused, GameOver)와 `StateChanged`·`ScoreChanged`·`GameEnded` 이벤트, UI는 `ScoreView`·`GameOverView`가 구독. `Paused`로 전환하는 경로 없음 | Pause 액션·일시정지 메뉴로 `Playing` ↔ `Paused` 전환 (#15) |
 | 재시작 | R 키로 언제든 즉시 재시작 | 일시정지 메뉴·결과창의 "다시하기" 버튼으로만 |
