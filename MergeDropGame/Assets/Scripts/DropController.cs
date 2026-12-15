@@ -33,7 +33,7 @@ public class DropController : MonoBehaviour
 
     private void Update()
     {
-        if (manager.IsGameOver)
+        if (manager.State != GameState.Playing)
         {
             heldVisual.SetActive(false);
             return;
@@ -55,7 +55,7 @@ public class DropController : MonoBehaviour
     /// <summary>x 위치(벽 안쪽으로 제한)에서 현재 슬라임을 떨어뜨린다.</summary>
     private void DropAt(float x)
     {
-        if (manager.IsGameOver || cooldownLeft > 0f) return;
+        if (manager.State != GameState.Playing || cooldownLeft > 0f) return;
 
         MoveTo(x);
         manager.SpawnPiece(currentTier, dropPoint.position);

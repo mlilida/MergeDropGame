@@ -130,6 +130,7 @@ GameObject:
   - component: {fileID: 107488305}
   - component: {fileID: 107488306}
   - component: {fileID: 107488307}
+  - component: {fileID: 107488308}
   m_Layer: 0
   m_Name: ScoreText
   m_TagString: Untagged
@@ -198,6 +199,20 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 'Score: 0'
+--- !u!114 &107488308
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 107488304}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6120ae1f71e3e9c479c34a21c0071530, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ScoreView
+  manager: {fileID: 553007286}
+  scoreText: {fileID: 107488307}
 --- !u!1 &305120445
 GameObject:
   m_ObjectHideFlags: 0
@@ -288,6 +303,7 @@ GameObject:
   - component: {fileID: 383160866}
   - component: {fileID: 383160865}
   - component: {fileID: 383160864}
+  - component: {fileID: 383160867}
   m_Layer: 0
   m_Name: Canvas
   m_TagString: Untagged
@@ -380,6 +396,20 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 0
   m_TargetDisplay: 0
+--- !u!114 &383160867
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 383160862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ea40916fc5695c468c80f1176320a91, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameOverView
+  manager: {fileID: 553007286}
+  root: {fileID: 2070837362}
 --- !u!1 &390766545
 GameObject:
   m_ObjectHideFlags: 0
@@ -835,8 +865,6 @@ MonoBehaviour:
   rightWall: {fileID: 390766546}
   deadLine: {fileID: 1698288660}
   piecesRoot: {fileID: 2006839999}
-  scoreText: {fileID: 107488307}
-  gameOverRoot: {fileID: 2070837362}
   overflowGraceTime: 1
   overflowHoldTime: 0.5
 --- !u!4 &553007287
