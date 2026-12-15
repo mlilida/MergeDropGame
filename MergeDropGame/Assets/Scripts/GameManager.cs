@@ -12,7 +12,6 @@ public class GameManager : MonoBehaviour
 {
     [Header("설정")]
     [SerializeField] private PieceConfig config;
-    [SerializeField] private Sprite circleSprite;
 
     [Header("씬 참조")]
     [SerializeField] private Collider2D leftWall;
@@ -31,7 +30,6 @@ public class GameManager : MonoBehaviour
     private readonly List<Piece> pieces = new();
 
     public PieceConfig Config => config;
-    public Sprite CircleSprite => circleSprite;
     public int Score { get; private set; }
     public bool IsGameOver { get; private set; }
     public IReadOnlyList<Piece> Pieces => pieces;
@@ -61,16 +59,12 @@ public class GameManager : MonoBehaviour
         if (!IsGameOver) CheckOverflow();
     }
 
+    /// <summary>단계 프리팹을 생성한다. 드롭과 머지가 모두 이 함수를 쓴다.</summary>
     public Piece SpawnPiece(int tier, Vector2 position, Vector2 velocity = default)
     {
-        var t = config.Get(tier);
-        var go = new GameObject($"Piece_T{tier}");
-        go.transform.SetParent(piecesRoot, false);
-        go.transform.position = position;
-
-        var piece = go.AddComponent<Piece>();
-        piece.Init(this, tier, t.radius, t.color, circleSprite);
-        piece.Body.linearVelocity = velocity;
+        var piece = Instantiate(config.Get(tier).prefab, position, Quaternion.identity, piecesRoot);
+        piece.Init(this);
+        piece.Rigidbody.linearVelocity = velocity;
         pieces.Add(piece);
         return piece;
     }
@@ -85,8 +79,8 @@ public class GameManager : MonoBehaviour
         b.IsMerging = true;
 
         int newTier = a.Tier + 1;
-        Vector2 mid = (a.Body.position + b.Body.position) * 0.5f;
-        Vector2 vel = (a.Body.linearVelocity + b.Body.linearVelocity) * 0.5f;
+        Vector2 mid = (a.Rigidbody.position + b.Rigidbody.position) * 0.5f;
+        Vector2 vel = (a.Rigidbody.linearVelocity + b.Rigidbody.linearVelocity) * 0.5f;
 
         RemovePiece(a);
         RemovePiece(b);
@@ -113,7 +107,7 @@ public class GameManager : MonoBehaviour
                 continue;
             }
 
-            float top = piece.Body.position.y + piece.Radius;
+            float top = piece.Rigidbody.position.y + piece.Radius;
             piece.TimeAboveLine = top > lineY ? piece.TimeAboveLine + Time.deltaTime : 0f;
 
             if (piece.TimeAboveLine >= overflowHoldTime)
