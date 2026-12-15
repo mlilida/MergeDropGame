@@ -2,23 +2,25 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// 마우스 x로 드롭 위치를 옮기고 클릭하면 조각을 떨어뜨린다. 다음 조각을 미리 보여 준다.
+/// 마우스 x로 드롭 위치를 옮기고 클릭하면 슬라임을 떨어뜨린다. 다음 슬라임을 미리 보여 준다.
+/// 드롭 표시와 NEXT 미리보기는 단계 프리팹의 Visual만 복제해 보여 준다(물리·Piece 없음).
 /// </summary>
 public class DropController : MonoBehaviour
 {
     [SerializeField] private GameManager manager;
     [SerializeField] private Camera cam;
-    [Tooltip("들고 있는 조각 표시. 이 오브젝트의 y가 드롭 높이")]
-    [SerializeField] private SpriteRenderer dropPoint;
-    [SerializeField] private SpriteRenderer nextPreview;
+    [Tooltip("들고 있는 슬라임 표시 위치. 이 오브젝트의 y가 드롭 높이")]
+    [SerializeField] private Transform dropPoint;
+    [SerializeField] private Transform nextPreview;
     [SerializeField] private float dropCooldown = 0.5f;
+    [Tooltip("드롭 표시·미리보기가 슬라임보다 앞에 그려지도록 더하는 정렬 순서")]
+    [SerializeField] private int previewSortingOffset = 1;
 
     private int currentTier;
     private int nextTier;
     private float cooldownLeft;
-
-    public int CurrentTier => currentTier;
-    public int NextTier => nextTier;
+    private GameObject heldVisual;
+    private GameObject nextVisual;
 
     private void Start()
     {
@@ -33,14 +35,14 @@ public class DropController : MonoBehaviour
     {
         if (manager.IsGameOver)
         {
-            dropPoint.enabled = false;
+            heldVisual.SetActive(false);
             return;
         }
 
         if (cooldownLeft > 0f)
         {
             cooldownLeft -= Time.deltaTime;
-            if (cooldownLeft <= 0f) dropPoint.enabled = true;
+            if (cooldownLeft <= 0f) heldVisual.SetActive(true);
         }
 
         var mouse = Mouse.current;
@@ -50,43 +52,50 @@ public class DropController : MonoBehaviour
         screen.z = -cam.transform.position.z;
         MoveTo(cam.ScreenToWorldPoint(screen).x);
 
-        if (mouse.leftButton.wasPressedThisFrame) DropAt(dropPoint.transform.position.x);
+        if (mouse.leftButton.wasPressedThisFrame) DropAt(dropPoint.position.x);
     }
 
-    /// <summary>x 위치(벽 안쪽으로 제한)에서 현재 조각을 떨어뜨린다.</summary>
-    public void DropAt(float x)
+    /// <summary>x 위치(벽 안쪽으로 제한)에서 현재 슬라임을 떨어뜨린다.</summary>
+    private void DropAt(float x)
     {
         if (manager.IsGameOver || cooldownLeft > 0f) return;
 
         MoveTo(x);
-        manager.SpawnPiece(currentTier, dropPoint.transform.position);
+        manager.SpawnPiece(currentTier, dropPoint.position);
 
         currentTier = nextTier;
         nextTier = manager.Config.RandomDropTier();
         cooldownLeft = dropCooldown;
-        dropPoint.enabled = false;
         RefreshVisuals();
+        heldVisual.SetActive(false);
     }
 
     private void MoveTo(float x)
     {
-        float r = manager.Config.Get(currentTier).radius;
+        float r = manager.Config.Get(currentTier).prefab.Radius;
         float clamped = Mathf.Clamp(x, manager.InnerLeft + r, manager.InnerRight - r);
-        var p = dropPoint.transform.position;
-        dropPoint.transform.position = new Vector3(clamped, p.y, p.z);
+        var p = dropPoint.position;
+        dropPoint.position = new Vector3(clamped, p.y, p.z);
     }
 
     private void RefreshVisuals()
     {
-        Apply(dropPoint, currentTier);
-        Apply(nextPreview, nextTier);
+        Replace(ref heldVisual, dropPoint, currentTier);
+        Replace(ref nextVisual, nextPreview, nextTier);
     }
 
-    private void Apply(SpriteRenderer sr, int tier)
+    /// <summary>anchor 아래의 표시를 해당 단계 프리팹의 Visual 복제본으로 갈아 끼운다.</summary>
+    private void Replace(ref GameObject shown, Transform anchor, int tier)
     {
-        var t = manager.Config.Get(tier);
-        sr.sprite = manager.CircleSprite;
-        sr.color = t.color;
-        sr.transform.localScale = Vector3.one * (t.radius * 2f);
+        if (shown != null) Destroy(shown);
+
+        var prefab = manager.Config.Get(tier).prefab;
+        var visual = Instantiate(prefab.Visual, anchor);
+        visual.localPosition = Vector3.zero;
+        visual.localRotation = Quaternion.identity;
+        visual.localScale = Vector3.one * prefab.VisualScale;
+        foreach (var sr in visual.GetComponentsInChildren<SpriteRenderer>())
+            sr.sortingOrder += previewSortingOffset;
+        shown = visual.gameObject;
     }
 }

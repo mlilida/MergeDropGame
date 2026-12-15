@@ -13,37 +13,26 @@ MonoBehaviour:
   m_Name: PieceConfig
   m_EditorClassIdentifier: Assembly-CSharp::PieceConfig
   tiers:
-  - radius: 0.25
-    color: {r: 0.95, g: 0.3325, b: 0.3325, a: 1}
+  - prefab: {fileID: 6737536522031936735, guid: 85ebf3b755dd63749af1e1b79243e283, type: 3}
     score: 1
-  - radius: 0.33
-    color: {r: 0.95, g: 0.61879545, b: 0.3325, a: 1}
+  - prefab: {fileID: 7705098064326003691, guid: b01b6fe88307819408f8da952f708fc1, type: 3}
     score: 3
-  - radius: 0.42
-    color: {r: 0.95, g: 0.9050909, b: 0.3325, a: 1}
+  - prefab: {fileID: 7587768108980526428, guid: 05fea03342ed64343aeff821f5f5ec26, type: 3}
     score: 6
-  - radius: 0.5
-    color: {r: 0.70861363, g: 0.95, b: 0.3325, a: 1}
+  - prefab: {fileID: 5312083338726166227, guid: 2543788d059d34e41b55332b7e6ea3e6, type: 3}
     score: 10
-  - radius: 0.6
-    color: {r: 0.4223182, g: 0.95, b: 0.3325, a: 1}
+  - prefab: {fileID: 93684800596379845, guid: bf7c6ada639dc9741bda61a904f7bff1, type: 3}
     score: 15
-  - radius: 0.72
-    color: {r: 0.3325, g: 0.95, b: 0.5289774, a: 1}
+  - prefab: {fileID: 5656885920490946010, guid: 8f33de98111871b49b7a3340a53adb63, type: 3}
     score: 21
-  - radius: 0.85
-    color: {r: 0.3325, g: 0.95, b: 0.8152727, a: 1}
+  - prefab: {fileID: 3655291303530907841, guid: 1697b011cbd942c4995b7ebc14468157, type: 3}
     score: 28
-  - radius: 1
-    color: {r: 0.3325, g: 0.79843163, b: 0.95, a: 1}
+  - prefab: {fileID: 9113910993410342196, guid: ae5d2b70e4cee0e49b710050f3f01c52, type: 3}
     score: 36
-  - radius: 1.15
-    color: {r: 0.3325, g: 0.51213634, b: 0.95, a: 1}
+  - prefab: {fileID: 5402774257879270953, guid: 54d4d99b9e862ac45981bedf0ffdd348, type: 3}
     score: 45
-  - radius: 1.3
-    color: {r: 0.439159, g: 0.3325, b: 0.95, a: 1}
+  - prefab: {fileID: 1068093107269706245, guid: 3cec496e1e54c104caa3942b20db92b7, type: 3}
     score: 55
-  - radius: 1.5
-    color: {r: 0.72545475, g: 0.3325, b: 0.95, a: 1}
+  - prefab: {fileID: 4471431814034449692, guid: 56f719110614ed644a9aefae71ae8c80, type: 3}
     score: 66
   dropTierCount: 5

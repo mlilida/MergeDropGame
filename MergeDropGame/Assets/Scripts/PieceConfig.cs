@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// 조각 단계별 크기·색·점수를 한곳에 모아 둔 설정.
+/// 단계별 슬라임 프리팹과 점수를 한곳에 모아 둔 설정. 크기·외형은 프리팹이 가진다.
 /// </summary>
 [CreateAssetMenu(fileName = "PieceConfig", menuName = "MergeDrop/Piece Config")]
 public class PieceConfig : ScriptableObject
@@ -10,8 +10,8 @@ public class PieceConfig : ScriptableObject
     [Serializable]
     public struct Tier
     {
-        [Min(0.05f)] public float radius;
-        public Color color;
+        [Tooltip("이 단계의 슬라임 프리팹 (Piece 컴포넌트 필수)")]
+        public Piece prefab;
         [Tooltip("이 단계가 머지로 만들어질 때 얻는 점수")]
         [Min(0)] public int score;
     }
@@ -28,11 +28,5 @@ public class PieceConfig : ScriptableObject
     public int RandomDropTier()
     {
         return UnityEngine.Random.Range(0, Mathf.Min(dropTierCount, tiers.Length));
-    }
-
-    public void SetTiers(Tier[] newTiers, int newDropTierCount)
-    {
-        tiers = newTiers;
-        dropTierCount = newDropTierCount;
     }
 }
