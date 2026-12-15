@@ -116,6 +116,7 @@ GameObject:
   - component: {fileID: 667105913157597840}
   - component: {fileID: 6455024725655787987}
   - component: {fileID: 747223956477921301}
+  - component: {fileID: 2539321176683902038}
   m_Layer: 0
   m_Name: Slime_Base
   m_TagString: Untagged
@@ -153,7 +154,7 @@ Rigidbody2D:
   m_UseAutoMass: 1
   m_Mass: 1
   m_LinearDamping: 0
-  m_AngularDamping: 0.05
+  m_AngularDamping: 3
   m_GravityScale: 1
   m_Material: {fileID: 0}
   m_IncludeLayers:
@@ -202,7 +203,29 @@ MonoBehaviour:
   maxPressureSquash: 0.25
   spreadTime: 0.06
   recoverTime: 0.8
-  directionFollow: 0.3
+  contactSharpness: 2
+  growTime: 0.4
+  radiusRange: {x: 0.35, y: 1.8}
+  smoothing: 0.85
+  sag: 0.65
+  sagTime: 0.5
+--- !u!114 &2539321176683902038
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6737295723652445805}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86d1e7ebd97698f4cb372771d7bffec3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SlimeStick
+  stickToContainer: 1
+  stickFrequency: 6
+  stickDampingRatio: 1
+  breakWeight: 4
+  restickDelay: 0.5
 --- !u!1 &9026417108388530442
 GameObject:
   m_ObjectHideFlags: 0

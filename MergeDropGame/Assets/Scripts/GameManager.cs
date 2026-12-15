@@ -95,6 +95,8 @@ public class GameManager : MonoBehaviour
     private void RemovePiece(Piece piece)
     {
         pieces.Remove(piece);
+        // Destroy는 프레임 끝에 처리되므로, 그 사이 물리 스텝에서 새 슬라임·이웃을 밀치지 않게 바로 물리에서 뺀다
+        piece.Rigidbody.simulated = false;
         Destroy(piece.gameObject);
     }
 
