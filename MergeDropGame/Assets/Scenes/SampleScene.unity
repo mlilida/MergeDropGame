@@ -790,6 +790,7 @@ GameObject:
   - component: {fileID: 553007287}
   - component: {fileID: 553007286}
   - component: {fileID: 553007285}
+  - component: {fileID: 553007288}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -810,6 +811,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DropController
   manager: {fileID: 553007286}
+  input: {fileID: 553007288}
   cam: {fileID: 519420031}
   dropPoint: {fileID: 1197336710}
   nextPreview: {fileID: 461101790}
@@ -828,6 +830,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   config: {fileID: 11400000, guid: 1a4c014277cca5547ba5299447729e63, type: 2}
+  input: {fileID: 553007288}
   leftWall: {fileID: 305120447}
   rightWall: {fileID: 390766546}
   deadLine: {fileID: 1698288660}
@@ -851,6 +854,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &553007288
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 553007284}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d81703d7c7fc9584b990a36907db885c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InputReader
 --- !u!1 &619394800
 GameObject:
   m_ObjectHideFlags: 0

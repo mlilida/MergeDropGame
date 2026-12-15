@@ -119,14 +119,14 @@ Slime_T03 (루트)
 
 ## 현재 구현과의 차이
 
-코어 구현(커밋 `828691c`)에 슬라임 프리팹화(#9)까지 반영한 기준. 이 차이를 메우는 작업은 이슈로 따로 진행한다.
+코어 구현(커밋 `828691c`)에 슬라임 프리팹화(#9), Input Actions 전환(#10)까지 반영한 기준. 이 차이를 메우는 작업은 이슈로 따로 진행한다.
 
 | 항목 | 현재 구현 | 목표 |
 | --- | --- | --- |
 | 단계 데이터 | `PieceConfig.Tier` = 프리팹, 점수 / `dropTierCount` | `PieceConfig.Tier` = 프리팹, 점수, 드롭 가중치 |
 | 외형 | 프리팹마다 원 스프라이트 하나에 단색 (11~15단계 프리팹은 회색 임시값) | 단계별 슬라임 외형(무지개·미러볼 포함) |
 | 드롭 확률 | 0~4단계 균등 | `dropWeight` 가중치 |
-| 입력 | `Mouse.current`·`Keyboard.current` 직접 읽기 | Input Actions 에셋 (Aim, Drop, Pause) |
+| 입력 | Input Actions 에셋 `MergeDropInput`(Aim, Drop, Pause)을 `InputReader`가 소유. Pause는 정의만 있고 미사용, R 키 재시작은 `InputReader`에서 `Keyboard.current`로 임시 유지 (#16에서 제거) | Input Actions 에셋 (Aim, Drop, Pause) |
 | 재시작 | R 키로 언제든 즉시 재시작 | 일시정지 메뉴·결과창의 "다시하기" 버튼으로만 |
 | 질량 | 모든 단계 질량 1 | 밀도 동일(Use Auto Mass), 질량 ∝ 반지름² |
 | 1~10단계 점수 | 3, 6, 10, 15, 21, 28, 36, 45, 55, 66 | 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024 |

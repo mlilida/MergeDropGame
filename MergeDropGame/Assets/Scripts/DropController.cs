@@ -1,13 +1,13 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 /// <summary>
-/// 마우스 x로 드롭 위치를 옮기고 클릭하면 슬라임을 떨어뜨린다. 다음 슬라임을 미리 보여 준다.
+/// 포인터(마우스·터치) x로 드롭 위치를 옮기고 누르면 슬라임을 떨어뜨린다. 다음 슬라임을 미리 보여 준다.
 /// 드롭 표시와 NEXT 미리보기는 단계 프리팹의 Visual만 복제해 보여 준다(물리·Piece 없음).
 /// </summary>
 public class DropController : MonoBehaviour
 {
     [SerializeField] private GameManager manager;
+    [SerializeField] private InputReader input;
     [SerializeField] private Camera cam;
     [Tooltip("들고 있는 슬라임 표시 위치. 이 오브젝트의 y가 드롭 높이")]
     [SerializeField] private Transform dropPoint;
@@ -45,14 +45,11 @@ public class DropController : MonoBehaviour
             if (cooldownLeft <= 0f) heldVisual.SetActive(true);
         }
 
-        var mouse = Mouse.current;
-        if (mouse == null) return;
-
-        Vector3 screen = mouse.position.ReadValue();
+        Vector3 screen = input.AimScreenPosition;
         screen.z = -cam.transform.position.z;
         MoveTo(cam.ScreenToWorldPoint(screen).x);
 
-        if (mouse.leftButton.wasPressedThisFrame) DropAt(dropPoint.position.x);
+        if (input.DropPressed) DropAt(dropPoint.position.x);
     }
 
     /// <summary>x 위치(벽 안쪽으로 제한)에서 현재 슬라임을 떨어뜨린다.</summary>

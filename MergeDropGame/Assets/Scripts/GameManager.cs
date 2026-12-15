@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -14,6 +13,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private PieceConfig config;
 
     [Header("씬 참조")]
+    [SerializeField] private InputReader input;
     [SerializeField] private Collider2D leftWall;
     [SerializeField] private Collider2D rightWall;
     [SerializeField] private Transform deadLine;
@@ -49,8 +49,7 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
-        var keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.rKey.wasPressedThisFrame)
+        if (input.RestartPressed)
         {
             Restart();
             return;
