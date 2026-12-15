@@ -31,6 +31,10 @@ public class GameManager : MonoBehaviour
     public event Action<int> ScoreChanged;
     /// <summary>게임오버가 될 때 한 번. 인자는 최종 점수.</summary>
     public event Action<int> GameEnded;
+    /// <summary>머지로 새 슬라임이 생성될 때. 인자는 새 단계, 생성 위치.</summary>
+    public event Action<int, Vector2> Merged;
+    /// <summary>플레이어가 슬라임을 드롭할 때. 인자는 단계, 드롭 위치.</summary>
+    public event Action<int, Vector2> Dropped;
 
     private void Start()
     {
@@ -59,6 +63,14 @@ public class GameManager : MonoBehaviour
         return piece;
     }
 
+    /// <summary>플레이어 드롭. 슬라임을 생성하고 Dropped를 알린다.</summary>
+    public Piece DropPiece(int tier, Vector2 position)
+    {
+        var piece = SpawnPiece(tier, position);
+        Dropped?.Invoke(tier, position);
+        return piece;
+    }
+
     public void Merge(Piece a, Piece b)
     {
         if (State != GameState.Playing) return;
@@ -77,6 +89,7 @@ public class GameManager : MonoBehaviour
         SpawnPiece(newTier, mid, vel);
 
         SetScore(Score + config.Get(newTier).score);
+        Merged?.Invoke(newTier, mid);
     }
 
     private void RemovePiece(Piece piece)
