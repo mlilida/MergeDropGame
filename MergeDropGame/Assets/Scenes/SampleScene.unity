@@ -917,8 +917,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   config: {fileID: 11400000, guid: 1a4c014277cca5547ba5299447729e63, type: 2}
   input: {fileID: 553007288}
-  leftWall: {fileID: 305120447}
-  rightWall: {fileID: 390766546}
   piecesRoot: {fileID: 2006839999}
   cam: {fileID: 519420031}
 --- !u!4 &553007287

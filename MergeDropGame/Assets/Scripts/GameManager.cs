@@ -14,8 +14,6 @@ public class GameManager : MonoBehaviour
 
     [Header("씬 참조")]
     [SerializeField] private InputReader input;
-    [SerializeField] private Collider2D leftWall;
-    [SerializeField] private Collider2D rightWall;
     [SerializeField] private Transform piecesRoot;
     [Tooltip("게임오버 판정 영역. 이 정사영 카메라가 보는 영역 밖으로 슬라임이 완전히 나가면 게임오버")]
     [SerializeField] private Camera cam;
@@ -26,10 +24,6 @@ public class GameManager : MonoBehaviour
     public int Score { get; private set; }
     public GameState State { get; private set; } = GameState.Playing;
     public IReadOnlyList<Piece> Pieces => pieces;
-
-    /// <summary>드롭 가능한 x 범위(벽 안쪽 면).</summary>
-    public float InnerLeft => leftWall.bounds.max.x;
-    public float InnerRight => rightWall.bounds.min.x;
 
     /// <summary>상태가 바뀔 때. 인자는 새 상태.</summary>
     public event Action<GameState> StateChanged;

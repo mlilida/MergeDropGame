@@ -52,7 +52,7 @@ public class DropController : MonoBehaviour
         if (input.DropPressed) DropAt(dropPoint.position.x);
     }
 
-    /// <summary>x 위치(벽 안쪽으로 제한)에서 현재 슬라임을 떨어뜨린다.</summary>
+    /// <summary>x 위치(화면 안쪽으로 제한)에서 현재 슬라임을 떨어뜨린다.</summary>
     private void DropAt(float x)
     {
         if (manager.State != GameState.Playing || cooldownLeft > 0f) return;
@@ -70,7 +70,10 @@ public class DropController : MonoBehaviour
     private void MoveTo(float x)
     {
         float r = manager.Config.Get(currentTier).prefab.Radius;
-        float clamped = Mathf.Clamp(x, manager.InnerLeft + r, manager.InnerRight - r);
+        // 화면 좌우 끝에서 반지름만큼 안쪽까지. 컨테이너 밖에 떨어뜨리면 화면 밖으로 떨어져 게임오버
+        float halfW = cam.orthographicSize * cam.aspect;
+        float camX = cam.transform.position.x;
+        float clamped = Mathf.Clamp(x, camX - halfW + r, camX + halfW - r);
         var p = dropPoint.position;
         dropPoint.position = new Vector3(clamped, p.y, p.z);
     }
