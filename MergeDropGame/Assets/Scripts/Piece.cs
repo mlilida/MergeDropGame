@@ -28,12 +28,6 @@ public class Piece : MonoBehaviour
 
     public bool IsMerging { get; set; }
 
-    /// <summary>생성 후 지난 시간. 게임오버 판정 유예에 쓴다.</summary>
-    public float Age { get; private set; }
-
-    /// <summary>윗면이 경계선 위에 연속으로 머문 시간.</summary>
-    public float TimeAboveLine { get; set; }
-
     public Rigidbody2D Rigidbody { get; private set; }
 
     private GameManager manager;
@@ -62,11 +56,6 @@ public class Piece : MonoBehaviour
         bodyCollider.SetPath(0, points);
 
         visual.localScale = Vector3.one * VisualScale;
-    }
-
-    private void Update()
-    {
-        Age += Time.deltaTime;
     }
 
     private void OnCollisionEnter2D(Collision2D collision) => TryMerge(collision);

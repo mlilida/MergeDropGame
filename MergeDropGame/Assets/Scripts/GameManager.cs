@@ -16,14 +16,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] private InputReader input;
     [SerializeField] private Collider2D leftWall;
     [SerializeField] private Collider2D rightWall;
-    [SerializeField] private Transform deadLine;
     [SerializeField] private Transform piecesRoot;
-
-    [Header("게임오버 판정")]
-    [Tooltip("생성 후 이 시간이 지나야 경계선 판정 대상이 된다")]
-    [SerializeField] private float overflowGraceTime = 1f;
-    [Tooltip("윗면이 경계선 위에 이 시간 연속으로 있으면 게임오버")]
-    [SerializeField] private float overflowHoldTime = 0.5f;
+    [Tooltip("게임오버 판정 영역. 이 정사영 카메라가 보는 영역 밖으로 슬라임이 완전히 나가면 게임오버")]
+    [SerializeField] private Camera cam;
 
     private readonly List<Piece> pieces = new();
 
@@ -35,7 +30,6 @@ public class GameManager : MonoBehaviour
     /// <summary>드롭 가능한 x 범위(벽 안쪽 면).</summary>
     public float InnerLeft => leftWall.bounds.max.x;
     public float InnerRight => rightWall.bounds.min.x;
-    public float DeadLineY => deadLine.position.y;
 
     /// <summary>상태가 바뀔 때. 인자는 새 상태.</summary>
     public event Action<GameState> StateChanged;
@@ -58,7 +52,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        if (State == GameState.Playing) CheckOverflow();
+        if (State == GameState.Playing) CheckOffscreen();
     }
 
     /// <summary>단계 프리팹을 생성한다. 드롭과 머지가 모두 이 함수를 쓴다.</summary>
@@ -97,21 +91,23 @@ public class GameManager : MonoBehaviour
         Destroy(piece.gameObject);
     }
 
-    private void CheckOverflow()
+    /// <summary>기준 반지름 원이 카메라 영역과 전혀 겹치지 않는 슬라임이 있으면 즉시 게임오버.</summary>
+    private void CheckOffscreen()
     {
-        float lineY = DeadLineY;
+        Vector2 center = cam.transform.position;
+        float halfH = cam.orthographicSize;
+        Vector2 half = new(halfH * cam.aspect, halfH);
+
         foreach (var piece in pieces)
         {
-            if (piece.IsMerging || piece.Age < overflowGraceTime)
-            {
-                piece.TimeAboveLine = 0f;
-                continue;
-            }
+            if (piece.IsMerging) continue;
 
-            float top = piece.Rigidbody.position.y + piece.Radius;
-            piece.TimeAboveLine = top > lineY ? piece.TimeAboveLine + Time.deltaTime : 0f;
-
-            if (piece.TimeAboveLine >= overflowHoldTime)
+            // 화면 사각형에서 원 중심에 가장 가까운 점까지의 거리가 반지름보다 크면 겹치지 않음
+            Vector2 p = piece.Rigidbody.position;
+            Vector2 closest = new(
+                Mathf.Clamp(p.x, center.x - half.x, center.x + half.x),
+                Mathf.Clamp(p.y, center.y - half.y, center.y + half.y));
+            if ((p - closest).sqrMagnitude > piece.Radius * piece.Radius)
             {
                 GameOver();
                 return;
