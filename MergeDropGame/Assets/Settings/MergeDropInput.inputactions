@@ -1,0 +1,75 @@
+{
+    "version": 1,
+    "name": "MergeDropInput",
+    "maps": [
+        {
+            "name": "Gameplay",
+            "id": "c8887e62-a00b-402e-87d0-91dd96934234",
+            "actions": [
+                {
+                    "name": "Aim",
+                    "type": "Value",
+                    "id": "12a6b26f-2e11-40b2-a894-8382888bfe33",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                },
+                {
+                    "name": "Drop",
+                    "type": "Button",
+                    "id": "c7aea9bc-32bd-429f-8953-f3d3583d0fd3",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Pause",
+                    "type": "Button",
+                    "id": "9b29e8d1-d87d-427a-98c9-0dae947973e3",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "6ad5b0ce-d175-4b9a-a00b-08369584e520",
+                    "path": "<Pointer>/position",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Aim",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "bbddc33b-e8d3-4750-8562-284e0f3b1501",
+                    "path": "<Pointer>/press",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Drop",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c92a6288-215c-4bc5-a88b-d1fd069f0929",
+                    "path": "<Keyboard>/escape",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Pause",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        }
+    ],
+    "controlSchemes": []
+}
