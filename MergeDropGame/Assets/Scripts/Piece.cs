@@ -22,6 +22,8 @@ public class Piece : MonoBehaviour
     public int Tier => tier;
     public float Radius => radius;
     public Transform Visual => visual;
+    /// <summary>콜라이더와 Visual의 부모. 찌그러짐 변형은 이 Transform을 회전·스케일한다.</summary>
+    public Transform Body => bodyCollider.transform;
 
     /// <summary>Visual에 적용할 균등 스케일(지름).</summary>
     public float VisualScale => radius * 2f;

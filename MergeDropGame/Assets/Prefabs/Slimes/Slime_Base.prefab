@@ -115,6 +115,7 @@ GameObject:
   - component: {fileID: 364570214339945235}
   - component: {fileID: 667105913157597840}
   - component: {fileID: 6455024725655787987}
+  - component: {fileID: 747223956477921301}
   m_Layer: 0
   m_Name: Slime_Base
   m_TagString: Untagged
@@ -182,6 +183,26 @@ MonoBehaviour:
   colliderSegments: 24
   bodyCollider: {fileID: 7848175002836006334}
   visual: {fileID: 169256511277881878}
+--- !u!114 &747223956477921301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6737295723652445805}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4277339bbc0a5345989d162d3449c90, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SlimeDeform
+  maxSquash: 0.4
+  impactSquashPerSpeed: 0.08
+  minImpactSpeed: 0.3
+  squashPerWeight: 0.1
+  maxPressureSquash: 0.25
+  spreadTime: 0.06
+  recoverTime: 0.8
+  directionFollow: 0.3
 --- !u!1 &9026417108388530442
 GameObject:
   m_ObjectHideFlags: 0
