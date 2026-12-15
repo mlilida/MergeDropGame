@@ -141,8 +141,6 @@ Slime_T03 (루트)
 | 골드·아이템 | 없음 | 판 점수의 10% 골드, 흔들기·컨테이너 확장 |
 | 게임오버 | 경계선(DeadLine) 방식: 생성 1초 후부터, 윗면이 경계선 위에 0.5초 연속 머물면 (`overflowGraceTime`, `overflowHoldTime`) | 기준 반지름 원이 화면 밖으로 완전히 벗어나면 즉시 |
 
-캡처 `docs/screenshots/core-playing.png`, `core-game-over.png`, `core-after-restart.png`는 현재 구현(사각 컨테이너·경계선) 화면이다.
-
 ## 다음 변경 계획
 
 플레이 테스트(`docs/playtest-notes.md`)와 기획 문서의 목표 설계에서 나온 항목. 진행 상황과 순서(선행 이슈)는 각 이슈와 M2 마일스톤에서 관리한다.
