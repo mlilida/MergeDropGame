@@ -82,7 +82,7 @@ SpriteRenderer:
   m_SortingOrder: -1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: fcc1391b7e659494099d75afdecb06a1, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.5}
+  m_Color: {r: 0.9647059, g: 0.9372549, b: 0.05882353, a: 0.8}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -149,7 +149,7 @@ PrefabInstance:
       objectReference: {fileID: 7489926891946838468}
     - target: {fileID: 747223956477921301, guid: 5cfd0ea851e85ed49a0e23dafef6c03e, type: 3}
       propertyPath: glowWidth
-      value: 0.06
+      value: 0.17
       objectReference: {fileID: 0}
     - target: {fileID: 2993955066093207527, guid: 5cfd0ea851e85ed49a0e23dafef6c03e, type: 3}
       propertyPath: m_Sprite

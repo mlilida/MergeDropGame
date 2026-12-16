@@ -43,9 +43,12 @@ public class SlimeDeform : MonoBehaviour
     [Tooltip("몸체 윤곽 바깥으로 빛이 퍼지는 폭(기준 반지름 대비). 단계가 클수록 크게 둔다")]
     [SerializeField, Range(0f, 1f)] private float glowWidth = 0.16f;
 
-    // 발광 마스크(링)에서 몸체 윤곽과 빛 끝에 대응하는 반지름(텍스처 반폭 대비). 0.81에서 가장 밝다
-    private const float glowInnerUV = 0.8f;
-    private const float glowOuterUV = 0.96f;
+    // 발광 마스크(링)에서 가장 밝은 반지름(텍스처 반폭 대비). 링의 모든 정점이 이 값을 샘플하고,
+    // 밝기 변화는 아래 단면(정점 알파)으로 정한다.
+    private const float glowPeakUV = 0.81f;
+    // 링 단면: 몸체 윤곽에서 바깥 끝까지의 위치(폭 대비)와 그 위치의 세기. 윤곽 근처는 진하게 유지하고 바깥으로 흐려진다
+    private static readonly float[] GlowStops = { 0f, 0.35f, 0.7f, 1f };
+    private static readonly float[] GlowAlphas = { 1f, 0.8f, 0.35f, 0f };
 
     private Mesh mesh;
     private Vector3[] meshVertices;
@@ -268,27 +271,35 @@ public class SlimeDeform : MonoBehaviour
         var halo = new GameObject("BlobGlow");
         halo.transform.SetParent(body.transform, false);
 
+        int rings = GlowStops.Length;
         glowMesh = new Mesh { name = "SlimeGlow" };
         glowMesh.MarkDynamic();
-        glowVertices = new Vector3[n * 2];
-        var uvs = new Vector2[n * 2];
-        var colors = new Color[n * 2];
-        var tris = new int[n * 6];
+        glowVertices = new Vector3[n * rings];
+        var colors = new Color[n * rings];
+        var uvs = new Vector2[n * rings];
+        var tris = new int[n * (rings - 1) * 6];
         Color color = glow.color;
         if (QualitySettings.activeColorSpace == ColorSpace.Linear) color = color.linear;
+        float alpha = color.a;
         var center = new Vector2(0.5f, 0.5f);
-        for (int i = 0; i < n; i++)
+        int t = 0;
+        for (int k = 0; k < rings; k++)
         {
-            uvs[i] = center + dirs[i] * (0.5f * glowInnerUV);
-            uvs[n + i] = center + dirs[i] * (0.5f * glowOuterUV);
-            colors[i] = colors[n + i] = color;
-            int j = (i + 1) % n;
-            tris[i * 6] = i; tris[i * 6 + 1] = n + j; tris[i * 6 + 2] = n + i;
-            tris[i * 6 + 3] = i; tris[i * 6 + 4] = j; tris[i * 6 + 5] = n + j;
+            color.a = alpha * GlowAlphas[k];
+            for (int i = 0; i < n; i++)
+            {
+                uvs[k * n + i] = center + dirs[i] * (0.5f * glowPeakUV);
+                colors[k * n + i] = color;
+                if (k == rings - 1) continue;
+                int a = k * n + i, b = k * n + (i + 1) % n;
+                tris[t++] = a; tris[t++] = b + n; tris[t++] = a + n;
+                tris[t++] = a; tris[t++] = b; tris[t++] = b + n;
+            }
         }
+        // 색 배열은 정점 수가 정해진 뒤에 넣는다
         UpdateGlow();
-        glowMesh.uv = uvs;
         glowMesh.colors = colors;
+        glowMesh.uv = uvs;
         glowMesh.triangles = tris;
 
         halo.AddComponent<MeshFilter>().sharedMesh = glowMesh;
@@ -305,11 +316,11 @@ public class SlimeDeform : MonoBehaviour
     {
         if (glowMesh == null) return;
         float width = baseRadius * glowWidth;
-        for (int i = 0; i < n; i++)
+        for (int k = 0; k < GlowStops.Length; k++)
         {
-            Vector3 edge = meshVertices[i + 1];
-            glowVertices[i] = edge;
-            glowVertices[n + i] = edge + (Vector3)(dirs[i] * width);
+            float d = width * GlowStops[k];
+            for (int i = 0; i < n; i++)
+                glowVertices[k * n + i] = meshVertices[i + 1] + (Vector3)(dirs[i] * d);
         }
         glowMesh.vertices = glowVertices;
         glowMesh.RecalculateBounds();
