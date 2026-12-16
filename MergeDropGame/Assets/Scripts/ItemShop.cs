@@ -19,9 +19,9 @@ public class ItemShop : MonoBehaviour
 
     private void OnEnable()
     {
-        shakeButton.GetComponentInChildren<TextMeshProUGUI>().text = $"흔들기   {prices.shakePrice} G";
+        shakeButton.GetComponentInChildren<TextMeshProUGUI>().text = $"흔들기 {prices.shakePrice:#,0} G";
         shakeButton.onClick.AddListener(BuyShake);
-        expandButton.GetComponentInChildren<TextMeshProUGUI>().text = $"확장   {prices.expandPrice} G";
+        expandButton.GetComponentInChildren<TextMeshProUGUI>().text = $"확장 {prices.expandPrice:#,0} G";
         expandButton.onClick.AddListener(BuyExpand);
     }
 

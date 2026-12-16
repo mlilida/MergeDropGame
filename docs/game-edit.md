@@ -189,10 +189,10 @@ Slime_T03 (루트)
 
 기획: [아트](game-design.md#아트).
 
-- 원본 경로는 `Assets/Art/SlimeDrop_Art/PNG/` 아래의 `Slimes/`, `Container/`, `Background/`, `UI/`, `FX/`다.
-- 스프라이트 임포트: Sprite (2D and UI), 같은 종류끼리 Pixels Per Unit을 맞춘다. 슬라임은 512px, PPU 512, Full Rect로 지름 1유닛에 맞추고 런타임에 `Visual`을 지름만큼 확대한다.
-- 슬라임: 단계별 프리팹의 `Visual` `SpriteRenderer` 스프라이트만 바꾼다. 외형이 기준 반지름 원을 크게 벗어나면 콜라이더와 어긋나 보이므로 원 안에 맞춘다.
-- 컨테이너: 왼쪽 벽·바닥·오른쪽 벽이 이어진 바구니 그림을 미리 구운 PNG 두 장(`Container/Container_Default.png`, `Container_Expanded.png`, 192 PPU, 피벗은 바닥 중심)으로 보여 준다. 파랑 `#0E6FB7` 몸체(두께 0.6)와 검은 외곽선(0.07), 둥근 모서리·끝이며 벽·바닥 콜라이더의 안쪽 면에서 바깥쪽으로만 두껍게 그려 슬라임이 닿는 경계와 같다. 그림은 `Floor/ContainerArt` 아래에 있어 흔들기 때 바닥과 함께 움직이고, `ContainerArt`가 두 벽 사이 거리로 확장 진행도를 구해 기본 → 확장 그림으로 서서히 바꾼다. 벽·바닥 위치나 두께를 바꾸면 두 PNG를 다시 구워야 한다. `Container_Default` 오브젝트의 SpriteRenderer는 꺼 둔다. `ContainerShaker`·`ContainerExpander`의 `lid`는 `Floor`의 두 번째 BoxCollider2D(입구 뚜껑, 오프셋 y 7)를 가리켜야 한다. 바닥 콜라이더를 가리키면 시작할 때 꺼져서 슬라임이 바닥을 통과한다.
+- 배경·컨테이너·UI·발광 마스크는 `Assets/Art/SlimeDrop_Art/PNG/`에 둔다. 편집 원본과 시안은 `Source~/`에서 관리한다.
+- 슬라임은 `Assets/Art/Shader/SlimeSurface/`의 단계별 PNG와 같은 번호의 머티리얼을 프리팹 `Visual`의 `SpriteRenderer`에 지정한다. PNG는 256×256, PPU 256, Full Rect, 중앙 피벗으로 지름 1유닛에 맞춘다.
+- 몸체와 표정은 `SlimeSurface.shader`가 그린다. 12~15단계의 원소 무늬는 `Elements.png`에서 가져온다. `SlimeDeform`은 같은 머티리얼을 변형 메시에 적용하고 최근 드롭 대상을 향한 시선 벡터를 전달한다.
+- 컨테이너: 왼쪽 벽·바닥·오른쪽 벽이 이어진 바구니 그림을 미리 구운 PNG 두 장(`Container/Container_Default.png`, `Container_Expanded.png`, 192 PPU, 피벗은 중앙 아래에서 192px)으로 보여 준다. 파랑 `#0E6FB7` 몸체(외곽선 포함 두께 0.98)와 검은 외곽선(약 0.10), 둥근 모서리·끝이며 벽·바닥 콜라이더의 안쪽 면에서 바깥쪽으로만 두껍게 그려 슬라임이 닿는 경계와 같다. 그림은 `Floor/ContainerArt` 아래에 있어 흔들기 때 바닥과 함께 움직이고, `ContainerArt`가 두 벽 사이 거리로 확장 진행도를 구해 기본 그림의 좌우 768px을 고정하고 가운데 바닥만 늘린 뒤 확장 그림으로 전환한다. 벽·바닥 위치나 두께를 바꾸면 두 PNG를 다시 구워야 한다. `Container_Default` 오브젝트의 SpriteRenderer는 꺼 둔다. `ContainerShaker`·`ContainerExpander`의 `lid`는 `Floor`의 두 번째 BoxCollider2D(입구 뚜껑, 오프셋 y 7)를 가리켜야 한다. 바닥 콜라이더를 가리키면 시작할 때 꺼져서 슬라임이 바닥을 통과한다.
 - UI: 두 씬에서 `TextMeshProUGUI`와 주아체 정적 폰트 `Fonts/Jua SDF.asset`을 사용한다. 새 문구를 추가할 때는 글리프 포함 여부를 확인한다. 버튼·패널은 9-slice이며 아이템 버튼은 Sprite Swap으로 눌림 및 회색 비활성 상태를 표시한다. 가격은 `ItemConfig`에서 읽는다.
 
 ## 빌드 설정
@@ -263,13 +263,13 @@ Slime_T03 (루트)
 | 드롭 x 범위 | 화면 좌우 끝에서 반지름만큼 제한 (`DropController`가 카메라 영역 기준으로 계산) | 화면 좌우 끝에서 반지름만큼 제한 |
 | 화면 | 세로 9:16. 카메라 정사영 크기 15, 중심 (0, 5.5)(컨테이너가 화면 폭의 약 60%). `CanvasScaler` 기준 해상도 1080×1920, Expand 모드(세로 9:16, 가로 16:9·16:10에서 기준 영역 확보). 점수 왼쪽 위, NEXT 오른쪽 위 | 세로 9:16, 아이템 버튼은 컨테이너 아래 여백 |
 | 단계 수 | 0~15단계 (16단계). 11~15 공룡·마그마·얼음·태양·블랙홀 임시 외형, 반지름 1.72~3.02, 점수 2048~32768. 15단계끼리는 합쳐지지 않음 | 0~15단계 (16단계, 공룡~블랙홀 추가) |
-| 골드·아이템 | 판이 끝날 때(게임오버·다시하기) 점수의 10% 골드 지급, 저장하지 않음(게임을 끄면 0), 상단·결과창 표시 (`GoldManager`). 흔들기 50골드. 입구를 막고 1초 동안 이동하며 드롭 차단. 확장 150골드, 판당 1회. 두 효과는 동시에 실행할 수 없음 | 판 점수의 10% 골드, 흔들기·컨테이너 확장 |
+| 골드·아이템 | 판이 끝날 때(게임오버·다시하기) 점수의 10% 골드 지급, 저장하지 않음(게임을 끄면 0), 상단·결과창 표시 (`GoldManager`). 흔들기 5,000골드. 입구를 막고 1초 동안 이동하며 드롭 차단. 확장 15,000골드, 판당 1회. 두 효과는 동시에 실행할 수 없음 | 판 점수의 10% 골드, 흔들기·컨테이너 확장 |
 | 게임오버 | 기준 반지름 원이 카메라 영역과 전혀 겹치지 않으면 즉시 (`GameManager.CheckOffscreen`, 상하좌우 모두) | 기준 반지름 원이 화면 밖으로 완전히 벗어나면 즉시 |
 | 머지·드롭 이벤트 | `GameManager`의 `Merged`(머지 후 새 단계·위치)·`Dropped`(`DropPiece`로 드롭 시 단계·위치). 아직 구독자 없음 | `Merged`·`Dropped` 이벤트 |
 | 화면 흐름 | `Title`(보유 골드·시작) → `Game`, 결과창·일시정지에서 타이틀 복귀 및 판당 한 번 골드 정산 | `Title` → `Game` 씬, 결과창·일시정지 메뉴에 "타이틀로" |
 | 최고 점수 | 없음 | `PlayerPrefs` 저장, 타이틀·결과창 표시, 갱신 시 "NEW!" |
 | 사운드 | 없음 | BGM·효과음, AudioMixer, 볼륨 슬라이더(타이틀·일시정지) |
-| 아트 | 16단계 슬라임, 크래파스 벽·바닥과 스케치북 배경(#45), 타이틀·HUD·버튼·패널은 Jua SDF와 `TextMeshProUGUI`(#46) | 초안 기반 최종 아트, `TextMeshProUGUI` |
+| 아트 | 시선 추적과 원소 셰이더를 적용한 16단계 슬라임(#88), 파란 바구니와 흰 모눈 배경(#45), 타이틀·HUD·버튼·패널은 Jua SDF와 `TextMeshProUGUI`(#46) | 초안 기반 최종 아트, `TextMeshProUGUI` |
 | 머지 연출 | 없음 | 팝·파티클·점수 팝업 |
 | 카메라 흔들림 | 없음 | 10단계 이상 머지 때 흔들림 |
 | 빌드 | 없음 | Windows 로컬 빌드 |

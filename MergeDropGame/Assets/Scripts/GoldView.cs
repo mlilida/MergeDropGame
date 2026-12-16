@@ -14,6 +14,6 @@ public class GoldView : MonoBehaviour
 
     private void Refresh(int value)
     {
-        goldText.text = $"{value}";
+        goldText.text = $"{value:#,0}";
     }
 }

@@ -14,6 +14,6 @@ public class ScoreView : MonoBehaviour
 
     private void Refresh(int score)
     {
-        scoreText.text = $"점수  {score}";
+        scoreText.text = $"점수  {score:#,0}";
     }
 }
