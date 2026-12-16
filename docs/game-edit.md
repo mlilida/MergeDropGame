@@ -192,7 +192,7 @@ Slime_T03 (루트)
 - 원본 경로는 `Assets/Art/SlimeDrop_Art/PNG/` 아래의 `Slimes/`, `Container/`, `Background/`, `UI/`, `FX/`다.
 - 스프라이트 임포트: Sprite (2D and UI), 같은 종류끼리 Pixels Per Unit을 맞춘다. 슬라임은 512px, PPU 512, Full Rect로 지름 1유닛에 맞추고 런타임에 `Visual`을 지름만큼 확대한다.
 - 슬라임: 단계별 프리팹의 `Visual` `SpriteRenderer` 스프라이트만 바꾼다. 외형이 기준 반지름 원을 크게 벗어나면 콜라이더와 어긋나 보이므로 원 안에 맞춘다.
-- 컨테이너: 각 벽과 바닥의 자식 스프라이트가 물리 이동을 따라간다. 확장 시 바닥 그림과 콜라이더의 폭을 함께 갱신한다. `PaperBackground`는 화면을 덮도록 종이 배경을 확대한다.
+- 컨테이너: `Container`의 `ContainerOutline`이 왼쪽 벽 → 바닥 → 오른쪽 벽을 끊김 없는 한 줄(바구니 모양, 둥근 모서리·둥근 끝)로 그린다. 질감 없이 파랑 `#0E6FB7` 몸체(두께 0.6)와 검은 외곽선(0.07)을 `LineRenderer` 두 개로 그린다. 매 프레임 벽·바닥 콜라이더의 안쪽 면을 따라가므로 흔들기·확장 때도 모양이 맞고, 바깥쪽으로만 두꺼워져 슬라임이 닿는 경계는 콜라이더와 같다. 벽·바닥의 `Crayon` 스프라이트는 꺼 둔다(확장 시 바닥 스프라이트 폭 갱신은 남아 있음).
 - UI: 두 씬에서 `TextMeshProUGUI`와 주아체 정적 폰트 `Fonts/Jua SDF.asset`을 사용한다. 새 문구를 추가할 때는 글리프 포함 여부를 확인한다. 버튼·패널은 9-slice이며 아이템 버튼은 Sprite Swap으로 눌림 및 회색 비활성 상태를 표시한다. 가격은 `ItemConfig`에서 읽는다.
 
 ## 빌드 설정
