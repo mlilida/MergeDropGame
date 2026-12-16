@@ -14,6 +14,7 @@ public class PauseView : MonoBehaviour
     [SerializeField] private Button pauseButton;
     [SerializeField] private Button resumeButton;
     [SerializeField] private Button restartButton;
+    [SerializeField] private Button titleButton;
 
     private void OnEnable()
     {
@@ -21,6 +22,7 @@ public class PauseView : MonoBehaviour
         pauseButton.onClick.AddListener(manager.TogglePause);
         resumeButton.onClick.AddListener(manager.Resume);
         restartButton.onClick.AddListener(manager.Restart);
+        titleButton.onClick.AddListener(manager.ReturnToTitle);
     }
 
     private void OnDisable()
@@ -29,6 +31,7 @@ public class PauseView : MonoBehaviour
         pauseButton.onClick.RemoveListener(manager.TogglePause);
         resumeButton.onClick.RemoveListener(manager.Resume);
         restartButton.onClick.RemoveListener(manager.Restart);
+        titleButton.onClick.RemoveListener(manager.ReturnToTitle);
     }
 
     private void Start() => Refresh(manager.State);

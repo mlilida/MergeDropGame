@@ -29,7 +29,7 @@ public class GameManager : MonoBehaviour
     public event Action<GameState> StateChanged;
     /// <summary>점수가 바뀔 때. 인자는 현재 점수.</summary>
     public event Action<int> ScoreChanged;
-    /// <summary>판이 끝날 때 한 번(게임오버, 또는 게임오버 전 "다시하기"). 인자는 최종 점수.</summary>
+    /// <summary>판이 끝날 때 한 번(게임오버, 또는 게임오버 전 다시하기·타이틀 복귀). 인자는 최종 점수.</summary>
     public event Action<int> GameEnded;
     /// <summary>머지로 새 슬라임이 생성될 때. 인자는 새 단계, 생성 위치.</summary>
     public event Action<int, Vector2> Merged;
@@ -155,16 +155,19 @@ public class GameManager : MonoBehaviour
         GameEnded?.Invoke(Score);
     }
 
-    /// <summary>
-    /// "다시하기" 버튼(일시정지 메뉴·결과창)에서 부른다. 씬을 다시 로드한다.
-    /// 게임오버 전에 판을 끝내는 경우에도 로드 전에 GameEnded를 한 번 알린다(골드·최고 점수가 한 경로로 처리되도록).
-    /// </summary>
-    public void Restart()
+    public void Restart() => LeaveRound(SceneNames.Game);
+    public void ReturnToTitle() => LeaveRound(SceneNames.Title);
+
+    private bool leaving;
+
+    private void LeaveRound(string destination)
     {
+        if (leaving) return;
+        leaving = true;
+        // 결과창에서는 이미 보상을 지급했다.
         if (State != GameState.GameOver) GameEnded?.Invoke(Score);
         Time.timeScale = 1f;
-        var scene = SceneManager.GetActiveScene();
-        SceneManager.LoadScene(scene.name);
+        SceneManager.LoadScene(destination);
     }
 
     private void SetState(GameState state)

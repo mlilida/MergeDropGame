@@ -16,6 +16,7 @@ public class GameOverView : MonoBehaviour
     [SerializeField] private Text earnedGoldText;
     [SerializeField] private Text totalGoldText;
     [SerializeField] private Button restartButton;
+    [SerializeField] private Button titleButton;
 
     private void OnEnable()
     {
@@ -23,6 +24,7 @@ public class GameOverView : MonoBehaviour
         manager.GameEnded += ShowScore;
         gold.Earned += ShowGold;
         restartButton.onClick.AddListener(manager.Restart);
+        titleButton.onClick.AddListener(manager.ReturnToTitle);
     }
 
     private void OnDisable()
@@ -31,6 +33,7 @@ public class GameOverView : MonoBehaviour
         manager.GameEnded -= ShowScore;
         gold.Earned -= ShowGold;
         restartButton.onClick.RemoveListener(manager.Restart);
+        titleButton.onClick.RemoveListener(manager.ReturnToTitle);
     }
 
     private void Start() => Refresh(manager.State);

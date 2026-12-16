@@ -49,13 +49,17 @@ public class DropController : MonoBehaviour
         MoveTo(cam.ScreenToWorldPoint(screen).x);
 
         // 일시정지 버튼 등 UI 위를 누른 것은 드롭으로 치지 않는다
-        if (input.DropPressed && !IsPointerOverUI()) DropAt(dropPoint.position.x);
+        if (input.DropPressed && !IsPointerOverUI(screen)) DropAt(dropPoint.position.x);
     }
 
-    private static bool IsPointerOverUI()
+    private readonly System.Collections.Generic.List<RaycastResult> hits = new();
+
+    private bool IsPointerOverUI(Vector2 position)
     {
         var es = EventSystem.current;
-        return es != null && es.IsPointerOverGameObject();
+        if (es == null) return false;
+        es.RaycastAll(new PointerEventData(es) { position = position }, hits);
+        return hits.Count > 0;
     }
 
     /// <summary>x 위치(화면 안쪽으로 제한)에서 현재 슬라임을 떨어뜨린다.</summary>
