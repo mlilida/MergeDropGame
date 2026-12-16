@@ -35,6 +35,7 @@ public class Piece : MonoBehaviour
     public Rigidbody2D Rigidbody { get; private set; }
 
     private GameManager manager;
+    public Piece GazeTarget => manager != null ? manager.LastDropped : null;
 
     private void Awake()
     {

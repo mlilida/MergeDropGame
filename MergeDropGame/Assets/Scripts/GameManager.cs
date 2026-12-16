@@ -20,6 +20,7 @@ public class GameManager : MonoBehaviour
 
     private readonly List<Piece> pieces = new();
 
+    public Piece LastDropped { get; private set; }
     public PieceConfig Config => config;
     public int Score { get; private set; }
     public GameState State { get; private set; } = GameState.Playing;
@@ -92,6 +93,7 @@ public class GameManager : MonoBehaviour
     public Piece DropPiece(int tier, Vector2 position)
     {
         var piece = SpawnPiece(tier, position);
+        LastDropped = piece;
         Dropped?.Invoke(tier, position);
         return piece;
     }
@@ -111,7 +113,8 @@ public class GameManager : MonoBehaviour
 
         RemovePiece(a);
         RemovePiece(b);
-        SpawnPiece(newTier, mid, vel);
+        var merged = SpawnPiece(newTier, mid, vel);
+        if (LastDropped == a || LastDropped == b) LastDropped = merged;
 
         SetScore(Score + config.Get(newTier).score);
         Merged?.Invoke(newTier, mid);
