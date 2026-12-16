@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// 한 판의 규칙: 조각 생성, 머지, 점수, 게임오버, 재시작.
+/// 한 판의 규칙: 조각 생성, 머지, 점수, 게임오버, 일시정지, 재시작.
 /// UI는 직접 다루지 않고 상태·점수 변화를 이벤트로 알린다(ScoreView, GameOverView 등이 구독).
 /// </summary>
 public class GameManager : MonoBehaviour
@@ -38,8 +38,15 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
+        Time.timeScale = 1f;
         SetState(GameState.Playing);
         SetScore(0);
+    }
+
+    private void OnDestroy()
+    {
+        // 일시정지 중에 씬을 떠나도 다음 씬이 멈춘 채 시작하지 않게 되돌린다
+        Time.timeScale = 1f;
     }
 
     private void Update()
@@ -50,7 +57,31 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        if (input.PausePressed) TogglePause();
+
         if (State == GameState.Playing) CheckOffscreen();
+    }
+
+    /// <summary>플레이 중이면 일시정지, 일시정지 중이면 재개. 게임오버 후에는 아무것도 하지 않는다.</summary>
+    public void TogglePause()
+    {
+        if (State == GameState.Playing) Pause();
+        else if (State == GameState.Paused) Resume();
+    }
+
+    /// <summary>물리·드롭을 멈춘다. timeScale 0으로 FixedUpdate(물리)가 돌지 않는다.</summary>
+    public void Pause()
+    {
+        if (State != GameState.Playing) return;
+        Time.timeScale = 0f;
+        SetState(GameState.Paused);
+    }
+
+    public void Resume()
+    {
+        if (State != GameState.Paused) return;
+        Time.timeScale = 1f;
+        SetState(GameState.Playing);
     }
 
     /// <summary>단계 프리팹을 생성한다. 드롭과 머지가 모두 이 함수를 쓴다.</summary>
@@ -132,6 +163,7 @@ public class GameManager : MonoBehaviour
 
     public void Restart()
     {
+        Time.timeScale = 1f;
         var scene = SceneManager.GetActiveScene();
         SceneManager.LoadScene(scene.name);
     }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 /// <summary>
 /// 포인터(마우스·터치) x로 드롭 위치를 옮기고 누르면 슬라임을 떨어뜨린다. 다음 슬라임을 미리 보여 준다.
@@ -39,17 +40,22 @@ public class DropController : MonoBehaviour
             return;
         }
 
-        if (cooldownLeft > 0f)
-        {
-            cooldownLeft -= Time.deltaTime;
-            if (cooldownLeft <= 0f) heldVisual.SetActive(true);
-        }
+        if (cooldownLeft > 0f) cooldownLeft -= Time.deltaTime;
+        // 일시정지·재개 뒤에도 표시가 돌아오도록 매 프레임 쿨다운 기준으로 맞춘다
+        heldVisual.SetActive(cooldownLeft <= 0f);
 
         Vector3 screen = input.AimScreenPosition;
         screen.z = -cam.transform.position.z;
         MoveTo(cam.ScreenToWorldPoint(screen).x);
 
-        if (input.DropPressed) DropAt(dropPoint.position.x);
+        // 일시정지 버튼 등 UI 위를 누른 것은 드롭으로 치지 않는다
+        if (input.DropPressed && !IsPointerOverUI()) DropAt(dropPoint.position.x);
+    }
+
+    private static bool IsPointerOverUI()
+    {
+        var es = EventSystem.current;
+        return es != null && es.IsPointerOverGameObject();
     }
 
     /// <summary>x 위치(화면 안쪽으로 제한)에서 현재 슬라임을 떨어뜨린다.</summary>
