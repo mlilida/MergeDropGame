@@ -1,0 +1,79 @@
+﻿PNG,width,height,notes
+Slimes/Slime_T00_Red.png,512,512,PPU 512 / Full Rect
+Slimes/Slime_T01_Orange.png,512,512,PPU 512 / Full Rect
+Slimes/Slime_T02_Yellow.png,512,512,PPU 512 / Full Rect
+Slimes/Slime_T03_Lime.png,512,512,PPU 512 / Full Rect
+Slimes/Slime_T04_Green.png,512,512,PPU 512 / Full Rect
+Slimes/Slime_T05_Blue.png,512,512,PPU 512 / Full Rect
+Slimes/Slime_T06_Purple.png,512,512,PPU 512 / Full Rect
+Slimes/Slime_T07_White.png,512,512,PPU 512 / Full Rect
+Slimes/Slime_T08_Black.png,512,512,PPU 512 / Full Rect
+Slimes/Slime_T09_Rainbow.png,512,512,PPU 512 / Full Rect
+Slimes/Slime_T10_MirrorBall.png,512,512,PPU 512 / Full Rect
+Slimes/Slime_T11_Dino.png,512,512,PPU 512 / Full Rect
+Slimes/Slime_T12_Magma.png,512,512,PPU 512 / Full Rect
+Slimes/Slime_T13_Ice.png,512,512,PPU 512 / Full Rect
+Slimes/Slime_T14_Sun.png,512,512,PPU 512 / Full Rect
+Slimes/Slime_T15_BlackHole.png,512,512,PPU 512 / Full Rect
+UI/Buttons/Green.png,768,216,9-slice 96/96/96/96
+UI/Buttons/Green_Pressed.png,768,216,9-slice 96/96/96/96
+UI/Buttons/Yellow.png,768,216,9-slice 96/96/96/96
+UI/Buttons/Yellow_Pressed.png,768,216,9-slice 96/96/96/96
+UI/Buttons/Orange.png,768,216,9-slice 96/96/96/96
+UI/Buttons/Orange_Pressed.png,768,216,9-slice 96/96/96/96
+UI/Buttons/Gray.png,768,216,9-slice 96/96/96/96
+UI/Labels/Start.png,640,144,
+UI/Labels/Shake.png,640,144,
+UI/Labels/Expand.png,640,144,
+UI/Labels/Resume.png,640,144,
+UI/Labels/Retry.png,640,144,
+UI/Labels/Title.png,640,144,
+UI/Labels/Pause.png,640,144,
+UI/Labels/GameOver.png,640,144,
+UI/Labels/Score.png,640,144,
+UI/Labels/Best.png,640,144,
+UI/Labels/Gold.png,640,144,
+UI/Labels/Earned.png,640,144,
+UI/Labels/BGM.png,640,144,
+UI/Labels/SFX.png,640,144,
+UI/Labels/Next.png,640,144,
+UI/Labels/New.png,640,144,
+UI/Labels/Shake50.png,640,144,
+UI/Labels/Expand150.png,640,144,
+UI/Labeled/Start.png,768,216,Fixed text
+UI/Labeled/Shake.png,768,216,Fixed text
+UI/Labeled/Expand.png,768,216,Fixed text
+UI/Labeled/Resume.png,768,216,Fixed text
+UI/Labeled/Retry.png,768,216,Fixed text
+UI/Labeled/Title.png,768,216,Fixed text
+UI/Labeled/Disabled.png,768,216,Fixed text
+UI/Panels/Menu.png,768,864,9-slice 64/64/64/64
+UI/Panels/Result.png,768,864,9-slice 64/64/64/64
+UI/Panels/HUD.png,768,168,9-slice 64/64/64/64
+UI/Panels/Next.png,320,320,9-slice 64/64/64/64
+UI/Panels/Dim.png,16,16,
+UI/Icons/Coin.png,256,256,
+UI/Icons/Pause.png,256,256,
+UI/Icons/Play.png,256,256,
+UI/Icons/Music.png,256,256,
+UI/Icons/Sound.png,256,256,
+UI/Icons/Mute.png,256,256,
+UI/Icons/Trophy.png,256,256,
+UI/Icons/Close.png,256,256,
+UI/Sliders/Track.png,512,48,9-slice 24/20/24/20
+UI/Sliders/Fill.png,512,48,9-slice 24/20/24/20
+UI/Sliders/Handle.png,96,96,
+Container/Wall_Left.png,96,1281,PPU 192 / wall local axis
+Container/Wall_Right.png,96,1281,PPU 192 / wall local axis
+Container/Floor.png,1344,96,PPU 192 / 9-slice ends 96
+Container/Whole_Default.png,960,684,PPU 96 / static alternative
+Container/Whole_Expanded.png,1248,684,PPU 96 / static alternative
+FX/Spark.png,256,256,Tint with tier color
+FX/Dot.png,256,256,Tint with tier color
+FX/Dash.png,256,256,Tint with tier color
+FX/Ring.png,256,256,Tint with tier color
+FX/Burst.png,256,256,Tint with tier color
+Background/Sketchbook.png,1080,1920,
+FX/GlowMask.png,512,512,
+UI/Title/SlimeDrop.png,1536,1024,
+UI/Title/AppIcon.png,1024,1024,
