@@ -191,7 +191,7 @@ Slime_T03 (루트)
 기획: [아트](game-design.md#아트).
 
 - 사용자 초안 → 이미지 생성 → `Assets/Art/` 아래(`Slimes/`, `Container/`, `Background/`, `UI/`)에 넣는다.
-- 스프라이트 임포트: Sprite (2D and UI), 같은 종류끼리 Pixels Per Unit을 맞춘다. 슬라임은 기준 반지름 1(지름 2유닛)에 맞춰 그리고, 런타임에 `Visual`을 반지름으로 스케일한다.
+- 스프라이트 임포트: Sprite (2D and UI), 같은 종류끼리 Pixels Per Unit을 맞춘다. 슬라임은 512px, PPU 512, Full Rect로 지름 1유닛에 맞추고 런타임에 `Visual`을 지름만큼 확대한다.
 - 슬라임: 단계별 프리팹의 `Visual` `SpriteRenderer` 스프라이트만 바꾼다. 외형이 기준 반지름 원을 크게 벗어나면 콜라이더와 어긋나 보이므로 원 안에 맞춘다.
 - 컨테이너: 벽·바닥 오브젝트의 자식으로 스프라이트를 붙여 콜라이더와 함께 움직이게 한다(흔들기·확장 대응).
 - UI: legacy `Text`를 `TextMeshProUGUI`로 바꾸고, 한글이 들어간 폰트로 TMP 폰트 에셋을 만든다. 버튼·패널은 9-slice 스프라이트로 만든다.
@@ -250,7 +250,7 @@ Slime_T03 (루트)
 | 항목 | 현재 구현 | 목표 |
 | --- | --- | --- |
 | 단계 데이터 | `PieceConfig.Tier` = 프리팹, 점수, 드롭 가중치(`dropWeight`) | `PieceConfig.Tier` = 프리팹, 점수, 드롭 가중치 |
-| 외형 | 0~7단계는 `Circle` 스프라이트에 단색, 8~15단계는 코드로 그린 임시 스프라이트(`Assets/Art/Slimes/Slime_*.png`, 최종 아트는 M3 #44) | 단계별 슬라임 외형(무지개·미러볼 포함) |
+| 외형 | 0~15단계 전용 스프라이트와 10단계 이상 발광 마스크(#44). 몸체와 마스크가 변형 메시 공유 | 단계별 슬라임 외형(무지개·미러볼 포함) |
 | 드롭 확률 | `dropWeight` 가중치 (0~4단계 30, 25, 20, 15, 10) | `dropWeight` 가중치 |
 | 입력 | Input Actions 에셋 `MergeDropInput`(Aim, Drop, Pause)을 `InputReader`가 직접 참조(C# 클래스 생성 끔). Pause는 `GameManager`가 읽어 일시정지 토글. EventSystem은 `InputSystemUIInputModule`, `DropController`는 `IsPointerOverGameObject()`로 UI 위 클릭을 드롭에서 거름. | Input Actions 에셋 (Aim, Drop, Pause) |
 | 게임 상태 | `GameState`(Playing, Paused, GameOver)와 `StateChanged`·`ScoreChanged`·`GameEnded` 이벤트, UI는 `ScoreView`·`GameOverView`·`PauseView`가 구독. Esc·상단 일시정지 버튼으로 `Playing` ↔ `Paused` 전환(`timeScale` 0), 일시정지 메뉴("재개"·"다시하기") | Pause 액션·일시정지 메뉴로 `Playing` ↔ `Paused` 전환 |
@@ -270,7 +270,7 @@ Slime_T03 (루트)
 | 화면 흐름 | `Title`(보유 골드·시작) → `Game`, 결과창·일시정지에서 타이틀 복귀 및 판당 한 번 골드 정산 | `Title` → `Game` 씬, 결과창·일시정지 메뉴에 "타이틀로" |
 | 최고 점수 | 없음 | `PlayerPrefs` 저장, 타이틀·결과창 표시, 갱신 시 "NEW!" |
 | 사운드 | 없음 | BGM·효과음, AudioMixer, 볼륨 슬라이더(타이틀·일시정지) |
-| 아트 | 원 스프라이트 단색, 컨테이너·배경은 기본 도형, UI는 legacy `Text` | 초안 기반 최종 아트, `TextMeshProUGUI` |
+| 아트 | 16단계 슬라임, 컨테이너·배경은 기본 도형, UI는 legacy `Text` | 초안 기반 최종 아트, `TextMeshProUGUI` |
 | 머지 연출 | 없음 | 팝·파티클·점수 팝업 |
 | 카메라 흔들림 | 없음 | 10단계 이상 머지 때 흔들림 |
 | 빌드 | 없음 | Windows 로컬 빌드 |

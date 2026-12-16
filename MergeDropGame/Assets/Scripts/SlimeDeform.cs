@@ -38,6 +38,9 @@ public class SlimeDeform : MonoBehaviour
     // 직전 물리 스텝의 충돌 콜백에서 모은 접점 (로컬 바깥 법선, 눌림 비율, 착지 여부)
     private readonly List<(Vector2 dir, float amount, bool isImpact)> contacts = new();
 
+    [Tooltip("10단계 이상에서만 쓰는 미리보기용 발광 마스크")]
+    [SerializeField] private SpriteRenderer glow;
+
     private Mesh mesh;
     private Vector3[] meshVertices;
 
@@ -224,7 +227,27 @@ public class SlimeDeform : MonoBehaviour
                 mr.SetPropertyBlock(block);
             }
             sr.enabled = false;
+            if (glow != null) BuildGlow(mr);
         }
+    }
+
+    // 몸체 메시를 공유해 눌린 윤곽을 따라간다. 미리보기는 기존 SpriteRenderer를 사용한다.
+    private void BuildGlow(MeshRenderer body)
+    {
+        glow.enabled = false;
+        var halo = new GameObject("BlobGlow");
+        halo.transform.SetParent(body.transform, false);
+        float diameter = glow.sprite.bounds.size.x * glow.transform.localScale.x;
+        halo.transform.localScale = Vector3.one * (diameter * 0.98f);
+        halo.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var renderer = halo.AddComponent<MeshRenderer>();
+        renderer.sharedMaterial = glow.sharedMaterial;
+        renderer.sortingLayerID = body.sortingLayerID;
+        renderer.sortingOrder = body.sortingOrder - 1;
+        var block = new MaterialPropertyBlock();
+        block.SetTexture("_MainTex", glow.sprite.texture);
+        block.SetColor("_Color", glow.color);
+        renderer.SetPropertyBlock(block);
     }
 
     private void OnDestroy()
