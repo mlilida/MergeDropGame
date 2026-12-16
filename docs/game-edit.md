@@ -43,7 +43,7 @@ UI 컴포넌트:
 장치를 직접 읽지 않고 **Input Actions 에셋**으로 동작을 정의한다. 키 바인딩을 코드에서 분리하고, `Pointer` 바인딩 하나로 마우스·터치를 함께 지원하기 위해서다.
 
 - 에셋: `Assets/Settings/MergeDropInput.inputactions` (새로 만든다). 프로젝트 기본 템플릿 `InputSystem_Actions`(Player/UI 맵)는 이 게임에 맞지 않으므로 쓰지 않는다.
-- C# 클래스 생성(Generate C# Class)을 켜서 `MergeDropInput` 클래스로 접근한다. 액션 이름을 문자열로 찾지 않아 오타가 컴파일 에러로 드러난다.
+- C# 클래스 생성(Generate C# Class)은 끈다. 자동 생성 코드(약 400줄)가 읽기 어렵고 액션이 3개뿐이므로, `InputReader`가 에셋을 직접 참조해 `FindAction("Gameplay/Aim", true)`로 찾는다. 이름이 틀리면 시작할 때 바로 예외가 난다(#63).
 
 | 액션 맵 | 액션 | 타입 | 바인딩 | 쓰는 곳 |
 | --- | --- | --- | --- | --- |
@@ -52,7 +52,7 @@ UI 컴포넌트:
 | Gameplay | Pause | Button | `<Keyboard>/escape` | 일시정지 토글 |
 
 - 읽는 방식: `Aim`은 매 프레임 `ReadValue<Vector2>()`, `Drop`·`Pause`는 `WasPressedThisFrame()`으로 폴링한다. 기존 `Update` 흐름(쿨다운·게임오버 확인 후 드롭)을 그대로 유지할 수 있어 콜백 방식보다 단순하다.
-- 소유: 입력 클래스 인스턴스는 한 곳(`GameManager` 또는 별도 `InputReader` 컴포넌트)에서 만들고 `OnEnable`에서 `Enable()`, `OnDisable`에서 `Disable()`·`Dispose()`한다. `DropController`는 이 인스턴스를 참조만 한다.
+- 소유: `InputReader`(`GameManager` 오브젝트)가 인스펙터의 `actions`에 에셋을 받아 `OnEnable`에서 `Enable()`, `OnDisable`에서 `Disable()`한다. `GameManager`·`DropController`는 `InputReader`를 참조만 한다.
 - 일시정지 중·게임오버 후에는 `Aim`·`Drop`을 무시한다. 일시정지 중에는 `Pause`만 받는다. 맵을 나누기보다는 상태 확인으로 처리한다(액션이 3개뿐이므로).
 - 일시정지 메뉴와 결과창의 "다시하기" 버튼, 아이템 버튼은 입력 액션이 아니라 uGUI 버튼이다. EventSystem에 `InputSystemUIInputModule`을 쓴다. UI 위를 클릭할 때 드롭이 같이 일어나지 않도록 `EventSystem.current.IsPointerOverGameObject()`로 거른다.
 - 재시작은 씬을 다시 로드한다.
@@ -67,58 +67,52 @@ UI 컴포넌트:
 
 ```
 Slime_T03 (루트)
-├─ Rigidbody2D        Dynamic, Continuous, Interpolate, Use Auto Mass (루트 스케일 1 유지)
+├─ Rigidbody2D        Dynamic, Continuous, Interpolate, 질량은 SlimeDeform이 고정 (루트 스케일 1 유지)
 ├─ Piece              tier = 3, 기준 반지름 = 0.50
-├─ SlimeDeform        말랑한 몸체 모양 계산 (아래 변형 참고)
-├─ SlimeStick         슬라임·컨테이너에 달라붙기 (아래 달라붙기 참고)
-└─ Body (자식)        회전 없이 월드 축에 맞춘다(스케일 1)
-   ├─ PolygonCollider2D  꼭짓점 24개 다각형, 모양은 SlimeDeform이 매 물리 스텝 갱신. density 모든 단계 동일, PhysicsMaterial2D `Data/Slime` (bounciness 0)
+├─ SlimeDeform        접점 쪽 눌림 계산 (아래 변형 참고)
+└─ Body (자식)        루트와 같이 회전(스케일 1)
+   ├─ PolygonCollider2D  꼭짓점 24개 다각형, 모양은 SlimeDeform이 매 물리 스텝 갱신. density 모든 단계 동일, PhysicsMaterial2D `Data/Slime` (bounciness 0, friction 0.4)
    ├─ Visual (자식)
    │  └─ SpriteRenderer  단계별 스프라이트. 드롭 표시·NEXT 미리보기가 복제해 쓰고, 떨어진 슬라임에서는 런타임에 끈다
    └─ Blob (런타임 생성)  콜라이더와 같은 모양의 메시. Visual 스프라이트를 중심에서 방사형으로 입혀 그린다
 ```
 
 - **콜라이더와 외형이 같은 모양이다.** `SlimeDeform`이 꼭짓점별 반지름을 정해 `PolygonCollider2D` 경로와 `Blob` 메시에 같이 넣는다. 스프라이트는 모양을 바꿀 수 없으므로 떨어진 슬라임은 `Blob` 메시로 그린다(재질·정렬·색은 `Visual`의 `SpriteRenderer`에서 복사. 메시 정점 색은 색 공간 변환이 자동으로 되지 않으므로 Linear 프로젝트에서는 `Color.linear`로 바꿔 넣는다).
-- Rigidbody2D Angular Damping 3: 슬라임이 굴러가지 않고 액체처럼 멈추게 한다.
+- Rigidbody2D Angular Damping 0.5: 슬라임이 굴러갈 수 있게 한다(아래 구르기).
 - `CircleCollider2D`는 모양을 바꿀 수 없으므로 쓰지 않는다. 꼭짓점을 자유롭게 옮길 수 있는 `PolygonCollider2D`를 쓴다.
 - Rigidbody2D는 루트에 두고 루트 스케일은 1로 고정한다. 자식 콜라이더는 부모 Rigidbody2D에 붙은 복합 콜라이더로 동작하므로, 속도는 루트 하나로 유지된다.
-- **질량: 모든 슬라임의 밀도가 같다.** Rigidbody2D의 Use Auto Mass를 켜고 콜라이더 density를 모든 단계에서 같은 값으로 둔다(베이스 프리팹에서 정하고 Variant에서는 건드리지 않는다). 질량은 면적, 즉 반지름²에 비례하므로 큰 슬라임이 작은 슬라임에 쉽게 밀리지 않는다.
+- **질량: 모든 슬라임의 밀도가 같다.** 콜라이더 density를 모든 단계에서 같은 값으로 두고(베이스 프리팹에서 정하고 Variant에서는 건드리지 않는다), `SlimeDeform`이 시작할 때 `density × 기준 원(24각형) 면적`으로 질량을 정해 고정한다(`useAutoMass` 끔). Use Auto Mass는 눌림으로 콜라이더 모양이 바뀔 때마다 질량을 다시 계산해 흔들리므로 쓰지 않는다(#63). 질량은 면적, 즉 반지름²에 비례하므로 큰 슬라임이 작은 슬라임에 쉽게 밀리지 않는다.
 - 모양이 바뀌어도 면적을 유지하므로 자동 질량도 거의 변하지 않는다.
 - `Piece`는 자기 단계(`tier`)와 기준 반지름(찌그러지지 않은 상태)을 직렬화 필드로 가진다. 생성 후 `Init(manager)`로 `GameManager` 참조만 넘긴다.
 - `Piece`는 `Visual` 자식 참조도 직렬화 필드로 가진다. 드롭 표시·NEXT 미리보기가 이 참조로 외형을 가져간다(`Find("Body/Visual")` 같은 경로 문자열에 의존하지 않기 위해).
 - 기준 반지름이 한곳에서만 정해지도록, `PolygonCollider2D`의 점과 Visual 스케일은 `Piece`의 기준 반지름에서 런타임 `Awake`로 생성한다. 프리팹에는 기준 반지름만 저장하므로, 프리팹마다 반지름과 콜라이더 크기를 따로 맞추다 어긋나는 일이 없고, Prefab Variant에 콜라이더 점 오버라이드가 쌓이지 않아 베이스 프리팹 수정이 그대로 반영된다.
 - 콜라이더가 자식에 있으므로 머지 판정에서 상대를 찾을 때 `collision.collider`가 아니라 `collision.rigidbody`(또는 `attachedRigidbody`)에서 `Piece`를 얻는다. 충돌 콜백은 Rigidbody2D가 있는 루트에도 오므로 `Piece`의 `OnCollisionEnter2D/Stay2D`는 그대로 쓴다.
 
-### 변형 (말랑한 몸체)
+### 변형 (접점 눌림)
 
 기획: [슬라임 물리](game-design.md#슬라임-물리).
 
-타원으로 납작해지는 대신, 둘레 꼭짓점 24개가 각자 중심에서의 반지름을 갖고 주변 모양에 맞춰 자유롭게 퍼진다. 매 `FixedUpdate`에서 아래 순서로 계산한다. 꼭짓점 방향은 월드 기준으로 고정이고 `Body`는 회전시키지 않는다.
+둘레 꼭짓점 24개가 각자 반지름 `기준 반지름 × (1 − 눌림)`을 갖는다. 접점을 향한 꼭짓점만 안으로 들어가고 바깥으로는 부풀지 않는다. 꼭짓점 방향은 슬라임 로컬 기준이라 구르면 같이 돈다.
 
-1. **눌림·부딪힘 (꼭짓점별)**: 직전 스텝의 접점마다 중심→접점 방향과 양을 모은다. 그 방향을 향한 꼭짓점일수록(`contactSharpness` 거듭제곱) 안으로 들어간다.
-   - 부딪힘: `OnCollisionEnter2D`의 법선 방향 상대 속도 × `impactSquashPerSpeed`(최대 `maxSquash`). 목표까지 빠르게(`spreadTime`) 들어간 뒤 천천히(`recoverTime`) 돌아온다. `minImpactSpeed` 미만은 무시한다.
-   - 눌림: 접촉 힘(`normalImpulse / fixedDeltaTime`) / 자기 무게 × `squashPerWeight`(최대 `maxPressureSquash`).
-2. **늘어짐 (`sag`)**: 무언가에 닿아 받쳐져 있으면 위쪽 꼭짓점은 낮아지고 아래·옆쪽은 퍼지려 한다(선호 반지름 비율 `1 − sag × 방향.y`). 닿기 시작하거나 떨어지면 `sagTime`에 걸쳐 켜지고 꺼진다. 잠든(멈춘) 물체는 충돌 콜백이 오지 않으므로 이 상태를 유지한다.
-3. **상한 (꼭짓점별 최대 반지름)**:
-   - 이웃 슬라임: 두 슬라임의 기준 반지름으로 나눈 경계선(radical line, 중심에서 `(d² + R² − R'²) / 2d`)을 넘지 않는다. 양쪽이 같은 선을 쓰므로 서로 파고들어 밀쳐 내지(튕기지) 않고, 맞닿은 면이 평평해진다.
-   - 컨테이너: 꼭짓점 방향으로 레이캐스트해 벽·바닥까지의 거리를 넘지 않는다(슬라임 콜라이더는 무시).
-   - 전체: 기준 반지름의 `radiusRange`(0.35 ~ 1.8)배.
-4. **면적 유지**: `선호 비율 × k`를 상한으로 자른 모양의 면적이 원래 원의 면적과 같아지는 `k`를 이분 탐색으로 찾는다. 막힌 쪽이 들어간 만큼 막히지 않은 쪽이 부푼다.
-5. **다듬기**: 이웃 꼭짓점과 평균(`smoothing`)해 뾰족해지지 않게 한다(상한은 넘지 않음).
-6. **적용**: 들어갈 때는 즉시(이웃·벽을 파고들지 않게), 부풀 때는 `growTime`에 걸쳐 천천히 바꾼다. 같은 점으로 `PolygonCollider2D.SetPath`와 `Blob` 메시를 갱신한다.
+1. **접점 모으기**: 직전 스텝의 충돌 콜백에서 접점마다 중심→접점 방향과 눌림 양을 모은다.
+   - 착지(`OnCollisionEnter2D`): 법선 방향 상대 속도가 `minImpactSpeed`(1m/s) 이상이면 `(1 + 속도 × impactWeightPerSpeed) × pressPerWeight`. 빠르게 떨어질수록 그 순간 더 무거운 것처럼 본다.
+   - 무게(`OnCollisionStay2D`): 접촉 힘(`normalImpulse / fixedDeltaTime`) / 자기 무게 × `pressPerWeight`.
+   - 접점 방향을 향한 정도(`contactSharpness` 거듭제곱)만큼 꼭짓점이 받는다.
+2. **착지 눌림 (`impact`)**: 그 스텝에 바로 들어가고(`maxImpactPress`까지), `impactRecoverTime`에 걸쳐 0으로 줄어든다. 한 번만 들어오는 값이라 닿아 있어도 줄어든다. 잠든 물체도 착지 눌림이 남아 있으면 마저 돌아온다.
+3. **무게 눌림 (`press`)**: 받는 힘을 `maxPress`로 자른 것이 목표다. 들어갈 때는 `pressTime`(0.3초)에 걸쳐 점점 들어간다. 돌아올 때는 `recoverTime`에 걸치되, 접점과 45° 안쪽(`touchFacing` 0.7)에 있어 아직 닿아 있는 꼭짓점은 돌아오지 않는다. 닿은 채로 다시 부풀면 상대를 밀어 내고 그 힘으로 또 눌리기를 반복해, 큰 슬라임이 작은 슬라임에 계속 밀려났다(#63, 실험: 5초 뒤에도 0.3m/s → 수정 후 1초 안에 정지).
+4. **적용**: 꼭짓점 반지름 `기준 반지름 × (1 − max(무게 눌림, 착지 눌림))`으로 `PolygonCollider2D.SetPath`와 `Blob` 메시를 갱신한다. 잠든(멈춘) 물체는 충돌 콜백이 오지 않으므로 모양을 그대로 둔다.
 
-- 이전 방식(`Body`를 타원으로 비균등 스케일)은 콜라이더가 0.06초 만에 옆으로 크게 늘어나며 닿은 슬라임을 밀쳐 튕겨 냈다(실험: 착지 후 옆으로 1.7m/s, 위로 0.5m/s). 지금은 이웃 쪽으로는 경계선까지만 퍼지므로 밀쳐 내지 않는다.
+- 이전 방식(#60)은 늘어짐·면적 유지·이웃 경계선·벽 레이캐스트로 주변 모양에 맞춰 크게 퍼졌다. 변형이 과하고 코드가 복잡해 접점 눌림만 남겼다(#63). 바깥으로 부풀지 않으므로 이웃 경계 계산 없이도 밀쳐 내지 않는다.
 - 드롭 x 범위 제한·게임오버 판정에는 변형된 모양이 아니라 기준 반지름(`Piece.Radius`)의 원을 쓴다.
 
-### 달라붙기 (`SlimeStick`)
+### 구르기
 
 기획: [슬라임 물리](game-design.md#슬라임-물리).
 
-- 닿는 순간(`OnCollisionEnter2D/Stay2D`) 접점에 `FixedJoint2D`를 만들어 상대 슬라임이나 컨테이너(벽·바닥의 Kinematic `Rigidbody2D`)에 고정한다. 컨테이너에 붙을지는 `stickToContainer`로 끈다.
-- 붙이기 직전에 상대 속도를 없앤다(슬라임끼리는 운동량을 보존해 같은 속도로, 컨테이너에는 그 속도로). 충돌 속도를 조인트가 그대로 받으면 끊어질 힘을 넘어 바로 떨어지기 때문이다. 접촉 감속·인력만으로는 중력이 계속 끌어내려 둥근 면·기운 벽에서 미끄러져 내려갔다.
-- 조인트는 `stickFrequency`(6Hz)·`stickDampingRatio`(1)로 약간 말랑하게 붙고, 자기 무게의 `breakWeight`(4)배를 넘는 힘을 받으면 끊어진다. 끊어진 상대에게는 `restickDelay`(0.5초) 동안 다시 붙지 않는다.
-- 같은 단계끼리는 붙이지 않는다(바로 머지). 머지 중인 슬라임도 건드리지 않는다. 슬라임 한 쌍은 인스턴스 ID가 작은 쪽만 조인트를 만든다.
-- 상대가 머지로 사라지면 `connectedBody`가 비어 조인트가 월드에 고정되므로, `FixedUpdate`에서 그런 조인트를 끄고 지운다.
+- 물리 재질 `Data/Slime`: bounciness 0(튕기지 않음), friction 0.4.
+- Rigidbody2D Angular Damping 0.5: 굴러갈 수 있게 낮게 둔다.
+- `Body`(콜라이더·메시)는 루트와 같이 돈다. `SlimeDeform`은 꼭짓점 방향을 로컬로 두고 접점 방향을 로컬로 바꿔 쓰므로, 구르는 동안에도 닿은 쪽이 눌리고 무늬도 같이 돈다.
+- 이전의 달라붙기(`SlimeStick`, #60)는 구르기와 맞지 않아 뺐다(#63).
 - 머지로 사라질 슬라임은 `GameManager.RemovePiece`에서 `Rigidbody2D.simulated = false`로 바로 물리에서 뺀다. `Destroy`는 프레임 끝에 처리되므로, 그 전 물리 스텝에서 새 슬라임·이웃을 밀치거나 조인트로 붙잡지 않게 하기 위해서다.
 
 ### 단계 데이터 (`PieceConfig`)
@@ -230,9 +224,8 @@ Slime_T03 (루트)
 | --- | --- | --- | --- |
 | 단계별 프리팹·점수 | `PieceConfig` | [슬라임 단계](game-design.md#슬라임-단계) 표 | 단계 정의 |
 | 단계별 반지름·외형 | 각 슬라임 프리팹 | [슬라임 단계](game-design.md#슬라임-단계) 표 | `Piece` 기준 반지름, 다각형 콜라이더, Visual 자식 |
-| 눌림·퍼짐·복원 시간 | `SlimeDeform` (베이스 프리팹) | 최대 0.4, 부딪힘 1m/s당 0.08(0.3m/s 미만 무시), 눌림 무게 1배당 0.1(최대 0.25), 퍼짐 0.06초, 복원 0.8초, 접점 집중도 2 | 접점 쪽이 들어가는 정도와 속도 |
-| 말랑한 몸체 모양 | `SlimeDeform` (베이스 프리팹) | 늘어짐 0.65(0.5초), 부풂 0.4초, 반지름 0.35~1.8배, 다듬기 0.85 | 받쳐졌을 때 퍼지는 정도, 막히지 않은 쪽이 부푸는 속도와 한계 |
-| 달라붙기 | `SlimeStick` (베이스 프리팹) | 컨테이너에도 붙음, 6Hz·감쇠비 1, 자기 무게 4배에서 떨어짐, 재부착 0.5초 | 붙는 단단함과 떨어지는 힘 |
+| 무게 눌림 | `SlimeDeform` (베이스 프리팹) | 최대 0.3, 무게 1배당 0.12, 눌림 0.3초, 복원 0.3초, 접점 집중도 4 | 받는 힘만큼 찌그러지는 정도와 속도 |
+| 착지 눌림 | `SlimeDeform` (베이스 프리팹) | 속도 1m/s당 무게 +0.3배, 1m/s 미만 무시, 최대 0.45, 복원 0.2초 | 떨어질 때 한 번 팍 찌그러지는 정도 |
 | `dropWeight` | `PieceConfig` | 0~4단계만 0보다 큼 | 드롭 후보 가중치 |
 | `dropCooldown` | `DropController` | 0.2초 | 드롭 간격 |
 | 컨테이너 치수 | 씬 | [컨테이너 치수](game-design.md#컨테이너-치수-임시값) 표 | 역사다리꼴 크기 |
@@ -249,20 +242,20 @@ Slime_T03 (루트)
 
 ## 현재 구현과의 차이
 
-코어 구현(커밋 `828691c`)에 슬라임 프리팹화(#9), Input Actions 전환(#10), 게임 상태·이벤트 분리(#34), 머지·드롭 이벤트(#39), 슬라임 변형(#20), 세로 화면(#55), 슬라임 질량(#14), 슬라임 달라붙기(#60), 일시정지(#15), 재시작 방식(#16), 골드(#23), 점수 2배율(#13), 5~15단계 외형(#21)까지 반영한 기준. 아래쪽 화면 흐름부터 빌드까지는 M3·M4 항목이다. 이 차이를 메우는 작업은 이슈로 따로 진행한다.
+코어 구현(커밋 `828691c`)에 슬라임 프리팹화(#9), Input Actions 전환(#10), 게임 상태·이벤트 분리(#34), 머지·드롭 이벤트(#39), 슬라임 변형(#20), 세로 화면(#55), 슬라임 질량(#14), 슬라임 달라붙기(#60), 일시정지(#15), 재시작 방식(#16), 골드(#23), 점수 2배율(#13), 5~15단계 외형(#21), 무게로 찌그러지고 구르는 물리(#63)까지 반영한 기준. 아래쪽 화면 흐름부터 빌드까지는 M3·M4 항목이다. 이 차이를 메우는 작업은 이슈로 따로 진행한다.
 
 | 항목 | 현재 구현 | 목표 |
 | --- | --- | --- |
 | 단계 데이터 | `PieceConfig.Tier` = 프리팹, 점수, 드롭 가중치(`dropWeight`) | `PieceConfig.Tier` = 프리팹, 점수, 드롭 가중치 |
 | 외형 | 0~7단계는 `Circle` 스프라이트에 단색, 8~15단계는 코드로 그린 임시 스프라이트(`Assets/Art/Slimes/Slime_*.png`, 최종 아트는 M3 #44) | 단계별 슬라임 외형(무지개·미러볼 포함) |
 | 드롭 확률 | `dropWeight` 가중치 (0~4단계 30, 25, 20, 15, 10) | `dropWeight` 가중치 |
-| 입력 | Input Actions 에셋 `MergeDropInput`(Aim, Drop, Pause)을 `InputReader`가 소유. Pause는 `GameManager`가 읽어 일시정지 토글. EventSystem은 `InputSystemUIInputModule`, `DropController`는 `IsPointerOverGameObject()`로 UI 위 클릭을 드롭에서 거름. | Input Actions 에셋 (Aim, Drop, Pause) |
+| 입력 | Input Actions 에셋 `MergeDropInput`(Aim, Drop, Pause)을 `InputReader`가 직접 참조(C# 클래스 생성 끔). Pause는 `GameManager`가 읽어 일시정지 토글. EventSystem은 `InputSystemUIInputModule`, `DropController`는 `IsPointerOverGameObject()`로 UI 위 클릭을 드롭에서 거름. | Input Actions 에셋 (Aim, Drop, Pause) |
 | 게임 상태 | `GameState`(Playing, Paused, GameOver)와 `StateChanged`·`ScoreChanged`·`GameEnded` 이벤트, UI는 `ScoreView`·`GameOverView`·`PauseView`가 구독. Esc·상단 일시정지 버튼으로 `Playing` ↔ `Paused` 전환(`timeScale` 0), 일시정지 메뉴("재개"·"다시하기") | Pause 액션·일시정지 메뉴로 `Playing` ↔ `Paused` 전환 |
 | 재시작 | 일시정지 메뉴·결과창(점수 표시)의 "다시하기" 버튼으로만, 씬 다시 로드. 결과창의 최고 점수 표시는 #41에서 추가 | 일시정지 메뉴·결과창의 "다시하기" 버튼으로만 |
-| 질량 | `Slime_Base`에서 Use Auto Mass, 콜라이더 density 1(Variant 오버라이드 없음), 물리 재질 `Data/Slime.physicsMaterial2D`(bounciness 0, friction 0.4). 질량 ∝ 반지름² | 밀도 동일(Use Auto Mass), 질량 ∝ 반지름² |
+| 질량 | 콜라이더 density 1(Variant 오버라이드 없음), `SlimeDeform`이 기준 원 면적 × density로 질량 고정(Use Auto Mass 대신), 물리 재질 `Data/Slime.physicsMaterial2D`(bounciness 0, friction 0.4). 질량 ∝ 반지름² | 밀도 동일(Use Auto Mass), 질량 ∝ 반지름² |
 | 1~10단계 점수 | 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024 (0단계 1, 연쇄 보너스 없음) | 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024 |
 | 5~10단계 색 | 파랑, 보라, 흰색, 검은색(밝은 테두리), 무지개(각도별 색상환), 미러볼(타일 격자) | 파랑, 보라, 흰색, 검은색, 무지개, 미러볼 |
-| 물리 | 꼭짓점 24개 `PolygonCollider2D`(`Body` 자식)와 같은 모양의 메시. `SlimeDeform`이 매 스텝 이웃 슬라임과의 경계선·컨테이너 벽·바닥에 맞춰 꼭짓점별 반지름을 정하고 면적 유지(막힌 쪽이 들어간 만큼 다른 쪽이 부풂). 받쳐지면 자기 무게로 늘어지고, 부딪힘·눌림은 접점 쪽이 들어갔다가 천천히 복원. `SlimeStick`이 닿는 순간 슬라임·컨테이너에 조인트로 달라붙음 | 튕김 없이 주변 모양에 맞춰 퍼지고(콜라이더도 같은 모양), 슬라임·컨테이너에 달라붙음 |
+| 물리 | 꼭짓점 24개 `PolygonCollider2D`(`Body` 자식)와 같은 모양의 메시. `SlimeDeform`이 착지 속도로 한 번 팍(최대 45%), 그 뒤 받는 힘(무게)만큼 점점(최대 30%) 접점 쪽 꼭짓점을 안으로 누름(부풀지 않음). 바운스 0, Angular Damping 0.5로 구름(외형도 회전). 달라붙기 없음 | 튀지 않고 굴러가며, 착지 때 팍 찌그러지고 쌓일수록 무게로 점점 찌그러짐(콜라이더도 같은 모양) |
 | 드롭 쿨다운 | 0.5초 | 0.2초 |
 | 컨테이너 | 윗면이 열린 역사다리꼴(위 9, 아래 6, 높이 6.5, 벽 두께 0.5, 기울기 약 13°). 벽·바닥은 Kinematic `Rigidbody2D` | 윗면이 열린 역사다리꼴(위 9, 아래 6, 높이 6.5) |
 | 드롭 x 범위 | 화면 좌우 끝에서 반지름만큼 제한 (`DropController`가 카메라 영역 기준으로 계산) | 화면 좌우 끝에서 반지름만큼 제한 |

@@ -1641,6 +1641,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d81703d7c7fc9584b990a36907db885c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InputReader
+  actions: {fileID: -944628639613478452, guid: c63cc37c73be4b34387c5c684642f4eb, type: 3}
 --- !u!114 &553007289
 MonoBehaviour:
   m_ObjectHideFlags: 0
