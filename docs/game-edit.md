@@ -154,13 +154,13 @@ Slime_T03 (루트)
 
 ## 사운드 (`AudioManager`)
 
-기획: [사운드](game-design.md#사운드).
+기획: [사운드](game-design.md#사운드), [사운드 스타일 가이드](sound-style-guide.md).
 
-- `AudioManager`는 타이틀 씬에서 한 번 만들고 `DontDestroyOnLoad`로 유지한다. 이미 있으면 새로 생긴 쪽을 지운다. 그래서 씬이 바뀌어도 BGM이 끊기지 않는다.
+- `AudioManager`는 타이틀과 게임 씬에 같은 프리팹으로 배치한다. 먼저 로드한 인스턴스를 `DontDestroyOnLoad`로 유지한다. 이미 있으면 새로 생긴 쪽을 지운다. 그래서 씬이 바뀌어도 BGM이 끊기지 않는다.
 - AudioMixer `Assets/Audio/MainMixer.mixer`: `Master` 아래 `BGM`·`SFX` 그룹. 각 그룹 볼륨을 `BgmVolume`·`SfxVolume` 파라미터로 노출한다.
 - 슬라이더 값(0~1)은 `Mathf.Log10(v) * 20` dB로 바꿔 넣는다. 0이면 −80 dB(음소거).
 - BGM: 루프 `AudioSource` 하나(`BGM` 그룹).
-- 효과음: `SFX` 그룹 `AudioSource` 몇 개를 돌려 쓰며 `PlayOneShot`. 같은 프레임·짧은 간격의 같은 효과음은 동시 재생 수를 제한한다(머지 연쇄 대비, 임시값 3).
+- 효과음: `SFX` 그룹 `AudioSource` 몇 개를 돌려 쓰며 `PlayOneShot`. 게임 효과음은 최대 3개까지 재생하며, 버튼은 별도 채널을 사용한다.
 - 머지 효과음 피치: 단계 0 → 1.2, 단계 15 → 0.7로 선형.
 - 재생 시점은 이벤트 구독으로 연결한다. 드롭·머지 → `Dropped`·`Merged`, 게임오버 → `StateChanged`(`GameOver`), 신기록 → 결과창, 아이템 → 각 아이템 발동, 버튼 → 공통 버튼 컴포넌트.
 - 일시정지가 `Time.timeScale = 0`이어도 `AudioSource`는 계속 재생되므로 BGM·버튼 소리는 그대로 난다. `AudioListener.pause`는 쓰지 않는다.
@@ -268,7 +268,7 @@ Slime_T03 (루트)
 | 머지·드롭 이벤트 | `GameManager`의 `Merged`(머지 후 새 단계·위치)·`Dropped`(`DropPiece`로 드롭 시 단계·위치). 아직 구독자 없음 | `Merged`·`Dropped` 이벤트 |
 | 화면 흐름 | `Title`(보유 골드·시작) → `Game`, 결과창·일시정지에서 타이틀 복귀 및 판당 한 번 골드 정산 | `Title` → `Game` 씬, 결과창·일시정지 메뉴에 "타이틀로" |
 | 최고 점수 | 없음 | `PlayerPrefs` 저장, 타이틀·결과창 표시, 갱신 시 "NEW!" |
-| 사운드 | 없음 | BGM·효과음, AudioMixer, 볼륨 슬라이더(타이틀·일시정지) |
+| 사운드 | 공용 AudioManager·MainMixer, 타이틀·일시정지 볼륨 패널과 설정 저장(#42). 실제 음원 연결은 #43에서 진행 | BGM·효과음, AudioMixer, 볼륨 슬라이더(타이틀·일시정지) |
 | 아트 | 시선 추적과 원소 셰이더를 적용한 16단계 슬라임(#88), 파란 바구니와 흰 모눈 배경(#45), 타이틀·HUD·버튼·패널은 Jua SDF와 `TextMeshProUGUI`(#46) | 초안 기반 최종 아트, `TextMeshProUGUI` |
 | 머지 연출 | 없음 | 팝·파티클·점수 팝업 |
 | 카메라 흔들림 | 없음 | 10단계 이상 머지 때 흔들림 |

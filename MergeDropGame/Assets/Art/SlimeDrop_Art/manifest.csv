@@ -22,3 +22,8 @@ UI/Panels/Menu.png,768,864,9-slice 64/64/64/64
 UI/Panels/Next.png,320,320,9-slice 64/64/64/64
 UI/Panels/Result.png,768,864,9-slice 64/64/64/64
 UI/Title/SlimeDrop.png,1536,1024,
+UI/Icons/Music.png,256,256,
+UI/Icons/Sound.png,256,256,
+UI/Sliders/Track.png,512,48,9-slice 24/0/24/0
+UI/Sliders/Fill.png,512,48,9-slice 24/0/24/0
+UI/Sliders/Handle.png,96,96,
