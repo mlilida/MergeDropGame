@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: ItemConfig
   m_EditorClassIdentifier: Assembly-CSharp::ItemConfig
   shakePrice: 50
+  expandPrice: 150
