@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7915947924989844631}
   - component: {fileID: 2582295462673349771}
+  - component: {fileID: 5021015955120025182}
   m_Layer: 0
   m_Name: AudioManager
   m_TagString: Untagged
@@ -46,5 +47,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
   bgmGroup: {fileID: -2330064089395874198, guid: bce73c989db0f2d448b2216874471660, type: 2}
   sfxGroup: {fileID: -5644875170638374793, guid: bce73c989db0f2d448b2216874471660, type: 2}
-  music: {fileID: 0}
-  click: {fileID: 0}
+  music: {fileID: 8300000, guid: 14cab795366569846a2b62eee81a049a, type: 3}
+  click: {fileID: 8300000, guid: ee0bcd7888306ac40b63bfcaa56cd117, type: 3}
+--- !u!114 &5021015955120025182
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 803094836731824092}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ecec98a8b4206848bde260fb7ccb318, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameAudio
+  drop: {fileID: 8300000, guid: 15b142134be8113488f001f75969c7d4, type: 3}
+  merge: {fileID: 8300000, guid: f999f27e086fce247a397c48b0284af8, type: 3}
+  shake: {fileID: 8300000, guid: f4d9b7ee312e95b4fbb687cdee1795d9, type: 3}
+  expand: {fileID: 8300000, guid: a37c82dc3fba101429c2a80f7c5a1e77, type: 3}
+  gameOver: {fileID: 8300000, guid: b07dbc6f15968af47a33979222d9225c, type: 3}
+  record: {fileID: 8300000, guid: d1bbc591e2e2a8b43a51ef6ea29ba40e, type: 3}
