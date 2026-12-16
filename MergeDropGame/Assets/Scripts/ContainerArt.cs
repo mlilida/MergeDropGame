@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// 미리 구운 바구니 그림(기본·확장)을 보여 준다. 그림은 바닥(Floor)의 자식이라 흔들기 때 같이 움직인다.
-/// 확장하는 동안에는 두 벽 사이 거리로 진행도를 구해 기본 그림에서 확장 그림으로 서서히 바꾼다.
+/// 확장 중에는 양쪽 벽과 곡선을 보존하고 바닥 중앙만 늘린다.
 /// </summary>
 public class ContainerArt : MonoBehaviour
 {
@@ -27,15 +27,12 @@ public class ContainerArt : MonoBehaviour
 
     private void Apply(float t)
     {
-        SetAlpha(defaultArt, 1f - t);
-        SetAlpha(expandedArt, t);
-    }
-
-    private static void SetAlpha(SpriteRenderer sr, float a)
-    {
-        var c = sr.color;
-        c.a = a;
-        sr.color = c;
-        sr.enabled = a > 0.001f;
+        // 스프라이트 양쪽의 고정 영역에 벽이 포함되어 기울기와 두께가 유지된다.
+        var sprite = defaultArt.sprite;
+        var size = sprite.rect.size / sprite.pixelsPerUnit;
+        size.x += extraWidth * t;
+        defaultArt.size = size;
+        defaultArt.enabled = t < 0.9999f;
+        expandedArt.enabled = !defaultArt.enabled;
     }
 }

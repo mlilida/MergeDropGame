@@ -46,12 +46,12 @@ public class GameOverView : MonoBehaviour
 
     private void ShowScore(int score)
     {
-        scoreText.text = $"점수: {score}";
+        scoreText.text = $"{score:#,0}";
     }
 
     private void ShowGold(int earned, int total)
     {
-        earnedGoldText.text = $"획득 골드: +{earned}";
-        totalGoldText.text = $"보유 골드: {total}";
+        earnedGoldText.text = $"+{earned:#,0}";
+        totalGoldText.text = $"{total:#,0}";
     }
 }
