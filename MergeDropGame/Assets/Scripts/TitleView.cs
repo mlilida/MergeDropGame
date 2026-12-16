@@ -10,7 +10,7 @@ public class TitleView : MonoBehaviour
 
     private void OnEnable()
     {
-        goldText.text = $"보유 골드  {GoldManager.Saved}";
+        goldText.text = $"보유 골드  {GoldManager.Held}";
         startButton.onClick.AddListener(StartGame);
     }
 
