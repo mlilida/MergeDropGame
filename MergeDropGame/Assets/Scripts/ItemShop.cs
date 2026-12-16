@@ -9,24 +9,36 @@ public class ItemShop : MonoBehaviour
     [SerializeField] private ItemConfig prices;
     [SerializeField] private ContainerShaker shaker;
     [SerializeField] private Button shakeButton;
+    [SerializeField] private ContainerExpander expander;
+    [SerializeField] private Button expandButton;
 
-    private bool Available => game.State == GameState.Playing && !shaker.Active;
+    private bool Available => game.State == GameState.Playing && !shaker.Active && !expander.Active;
+    private bool CanExpand => Available && !expander.Used && gold.Gold >= prices.expandPrice;
     private bool CanShake => Available && gold.Gold >= prices.shakePrice && shaker.CanShake(game);
 
     private void OnEnable()
     {
         shakeButton.GetComponentInChildren<Text>().text = $"흔들기   {prices.shakePrice} G";
         shakeButton.onClick.AddListener(BuyShake);
+        expandButton.GetComponentInChildren<Text>().text = $"확장   {prices.expandPrice} G";
+        expandButton.onClick.AddListener(BuyExpand);
     }
 
     private void OnDisable()
     {
         shakeButton.onClick.RemoveListener(BuyShake);
+        expandButton.onClick.RemoveListener(BuyExpand);
     }
 
     private void LateUpdate()
     {
         shakeButton.interactable = CanShake;
+        expandButton.interactable = CanExpand;
+    }
+
+    private void BuyExpand()
+    {
+        if (CanExpand && gold.TrySpend(prices.expandPrice)) expander.Begin();
     }
 
     private void BuyShake()
