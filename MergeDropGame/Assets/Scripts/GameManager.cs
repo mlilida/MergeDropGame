@@ -17,6 +17,8 @@ public class GameManager : MonoBehaviour
     [SerializeField] private Transform piecesRoot;
     [Tooltip("게임오버 판정 영역. 이 정사영 카메라가 보는 영역 밖으로 슬라임이 완전히 나가면 게임오버")]
     [SerializeField] private Camera cam;
+    [Tooltip("머지로 커진 슬라임을 벽 안쪽에 맞춰 생성한다")]
+    [SerializeField] private ContainerBounds bounds;
 
     private readonly List<Piece> pieces = new();
 
@@ -109,6 +111,8 @@ public class GameManager : MonoBehaviour
 
         int newTier = a.Tier + 1;
         Vector2 mid = (a.Rigidbody.position + b.Rigidbody.position) * 0.5f;
+        // 두 슬라임 중간에 더 큰 슬라임이 생기면 벽과 깊이 겹쳐 바깥으로 밀려날 수 있다
+        if (bounds != null) mid = bounds.ClampInside(mid, config.Get(newTier).prefab.Radius);
         Vector2 vel = (a.Rigidbody.linearVelocity + b.Rigidbody.linearVelocity) * 0.5f;
 
         RemovePiece(a);

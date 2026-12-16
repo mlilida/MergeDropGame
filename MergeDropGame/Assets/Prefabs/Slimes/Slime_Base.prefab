@@ -164,7 +164,7 @@ Rigidbody2D:
     m_Bits: 0
   m_Interpolate: 1
   m_SleepingMode: 1
-  m_CollisionDetection: 1
+  m_CollisionDetection: 0
   m_Constraints: 0
 --- !u!114 &6455024725655787987
 MonoBehaviour:
@@ -203,7 +203,8 @@ MonoBehaviour:
   minImpactSpeed: 1
   maxImpactPress: 0.45
   impactRecoverTime: 0.2
-  contactSharpness: 2
+  glow: {fileID: 0}
+  glowWidth: 0.16
 --- !u!1 &9026417108388530442
 GameObject:
   m_ObjectHideFlags: 0
