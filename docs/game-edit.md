@@ -14,7 +14,7 @@
 | --- | --- | --- | --- |
 | `StateChanged` | 새 `GameState` | 상태가 실제로 바뀔 때 (같은 상태로의 전환은 무시) | `GameOverView`, `PauseView` |
 | `ScoreChanged` | 현재 점수 | 시작 시(0), 머지로 점수가 오를 때 | `ScoreView` |
-| `GameEnded` | 최종 점수 | 판이 끝날 때 한 번: 게임오버(`StateChanged` 직후), 또는 게임오버 전 "다시하기"(씬 로드 직전) | `GameOverView` (골드 #23·최고 점수 #41에서도 사용) |
+| `GameEnded` | 최종 점수 | 판이 끝날 때 한 번: 게임오버(`StateChanged` 직후), 또는 게임오버 전 "다시하기"(씬 로드 직전) | `GameOverView`, `GoldManager` (최고 점수 #41에서도 사용) |
 | `Merged` | 새 단계, 생성 위치 | 머지로 새 슬라임이 생성될 때 | 없음 (효과음 #43·머지 연출 #47·카메라 흔들림 #48에서 사용) |
 | `Dropped` | 단계, 드롭 위치 | 플레이어가 슬라임을 드롭할 때 (`DropPiece`) | 없음 (효과음 #43에서 사용) |
 
@@ -23,7 +23,8 @@
 UI 컴포넌트:
 
 - `ScoreView` (`Canvas/ScoreText`): `ScoreChanged`를 받아 `Score: N` 텍스트를 갱신한다.
-- `GameOverView` (`Canvas`): `StateChanged`를 받아 결과창(`GameOverPanel`: "GAME OVER", 이번 판 점수, "다시하기" 버튼)을 `GameOver`일 때만 켜고, `GameEnded`로 점수를 채운다. "다시하기"는 `Restart()`를 부른다. 꺼진 오브젝트에 붙이면 구독이 끊기므로 대상 바깥(항상 켜진 `Canvas`)에 붙인다.
+- `GoldView` (`Canvas/GoldText`): `GoldManager.GoldChanged`를 받아 상단 `Gold: N` 텍스트를 갱신한다.
+- `GameOverView` (`Canvas`): `StateChanged`를 받아 결과창(`GameOverPanel`: "GAME OVER", 이번 판 점수, 획득 골드, 보유 골드, "다시하기" 버튼)을 `GameOver`일 때만 켜고, `GameEnded`로 점수를, `GoldManager.Earned`로 골드를 채운다(골드 지급과 표시 순서가 구독 순서에 좌우되지 않도록 `GameEnded`가 아니라 `Earned`를 받는다). "다시하기"는 `Restart()`를 부른다. 꺼진 오브젝트에 붙이면 구독이 끊기므로 대상 바깥(항상 켜진 `Canvas`)에 붙인다.
 - `PauseView` (`Canvas`): `StateChanged`를 받아 일시정지 메뉴(`PauseMenu`)를 `Paused`일 때만 켜고, 상단 일시정지 버튼(`PauseButton`)을 `GameOver`에서 숨긴다. 일시정지 버튼은 `TogglePause()`, 메뉴의 "재개" 버튼은 `Resume()`, "다시하기" 버튼은 `Restart()`를 부른다.
 - 구독은 `OnEnable`/`OnDisable`에서 하고, `Start`에서 현재 값으로 한 번 갱신한다(스크립트 실행 순서와 무관하게 초기 표시가 맞도록).
 
@@ -144,7 +145,7 @@ Slime_T03 (루트)
 
 기획: [골드](game-design.md#골드), [최고 점수](game-design.md#최고-점수), [사운드](game-design.md#사운드).
 
-판이 바뀌어도, 게임을 껐다 켜도 유지할 값은 모두 `PlayerPrefs`에 둔다. 값이 바뀔 때마다 바로 `Save()`한다. 키 문자열은 상수 한 곳에 모은다.
+판이 바뀌어도, 게임을 껐다 켜도 유지할 값은 모두 `PlayerPrefs`에 둔다. 값이 바뀔 때마다 바로 `Save()`한다. 키 문자열은 상수 한 곳(`SaveKeys`)에 모은다.
 
 | 키 | 타입 | 기본값 | 쓰는 곳 |
 | --- | --- | --- | --- |
@@ -153,7 +154,7 @@ Slime_T03 (루트)
 | `BgmVolume` | float (0~1) | 0.8 | `AudioManager` (#42) |
 | `SfxVolume` | float (0~1) | 0.8 | `AudioManager` (#42) |
 
-- `GoldManager`: `GameEnded`를 받아 `floor(score × 0.1)`을 더한다. 아이템 구매 때 뺀다.
+- `GoldManager` (`GameManager` 오브젝트): `GameEnded`를 받아 `floor(score × rate)`(기본 0.1, 인스펙터에서 조정)를 더하고 `Earned(획득, 보유)`를 알린다. 아이템 구매 때 `TrySpend(가격)`으로 뺀다. 보유 골드가 바뀌면 `GoldChanged`를 알린다. 타이틀처럼 `GameManager`가 없는 씬에서는 정적 `GoldManager.Saved`로 읽는다.
 - `BestScoreStore`: `GameEnded`를 받아 점수가 더 크면 갱신하고, 이번 판에 갱신했는지(`IsNewRecord`)를 결과창에 알려 준다.
 - 타이틀 씬에는 `GameManager`가 없으므로, 보유 골드·최고 점수는 저장 데이터를 읽는 정적 접근(또는 씬에 상관없이 쓰는 작은 저장 클래스)으로 읽는다.
 
@@ -248,7 +249,7 @@ Slime_T03 (루트)
 
 ## 현재 구현과의 차이
 
-코어 구현(커밋 `828691c`)에 슬라임 프리팹화(#9), Input Actions 전환(#10), 게임 상태·이벤트 분리(#34), 머지·드롭 이벤트(#39), 슬라임 변형(#20), 세로 화면(#55), 슬라임 질량(#14), 슬라임 달라붙기(#60), 일시정지(#15), 재시작 방식(#16)까지 반영한 기준. 아래쪽 화면 흐름부터 빌드까지는 M3·M4 항목이다. 이 차이를 메우는 작업은 이슈로 따로 진행한다.
+코어 구현(커밋 `828691c`)에 슬라임 프리팹화(#9), Input Actions 전환(#10), 게임 상태·이벤트 분리(#34), 머지·드롭 이벤트(#39), 슬라임 변형(#20), 세로 화면(#55), 슬라임 질량(#14), 슬라임 달라붙기(#60), 일시정지(#15), 재시작 방식(#16), 골드(#23)까지 반영한 기준. 아래쪽 화면 흐름부터 빌드까지는 M3·M4 항목이다. 이 차이를 메우는 작업은 이슈로 따로 진행한다.
 
 | 항목 | 현재 구현 | 목표 |
 | --- | --- | --- |
@@ -257,7 +258,7 @@ Slime_T03 (루트)
 | 드롭 확률 | `dropWeight` 가중치 (0~4단계 30, 25, 20, 15, 10) | `dropWeight` 가중치 |
 | 입력 | Input Actions 에셋 `MergeDropInput`(Aim, Drop, Pause)을 `InputReader`가 소유. Pause는 `GameManager`가 읽어 일시정지 토글. EventSystem은 `InputSystemUIInputModule`, `DropController`는 `IsPointerOverGameObject()`로 UI 위 클릭을 드롭에서 거름. | Input Actions 에셋 (Aim, Drop, Pause) |
 | 게임 상태 | `GameState`(Playing, Paused, GameOver)와 `StateChanged`·`ScoreChanged`·`GameEnded` 이벤트, UI는 `ScoreView`·`GameOverView`·`PauseView`가 구독. Esc·상단 일시정지 버튼으로 `Playing` ↔ `Paused` 전환(`timeScale` 0), 일시정지 메뉴("재개"·"다시하기") | Pause 액션·일시정지 메뉴로 `Playing` ↔ `Paused` 전환 |
-| 재시작 | 일시정지 메뉴·결과창(점수 표시)의 "다시하기" 버튼으로만, 씬 다시 로드. 결과창의 최고 점수·골드 표시는 #23·#41에서 추가 | 일시정지 메뉴·결과창의 "다시하기" 버튼으로만 |
+| 재시작 | 일시정지 메뉴·결과창(점수 표시)의 "다시하기" 버튼으로만, 씬 다시 로드. 결과창의 최고 점수 표시는 #41에서 추가 | 일시정지 메뉴·결과창의 "다시하기" 버튼으로만 |
 | 질량 | `Slime_Base`에서 Use Auto Mass, 콜라이더 density 1(Variant 오버라이드 없음), 물리 재질 `Data/Slime.physicsMaterial2D`(bounciness 0, friction 0.4). 질량 ∝ 반지름² | 밀도 동일(Use Auto Mass), 질량 ∝ 반지름² |
 | 1~10단계 점수 | 3, 6, 10, 15, 21, 28, 36, 45, 55, 66 | 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024 |
 | 5~10단계 색 | 청록 → 보라 색상환 | 파랑, 보라, 흰색, 검은색, 무지개, 미러볼 |
@@ -267,7 +268,7 @@ Slime_T03 (루트)
 | 드롭 x 범위 | 화면 좌우 끝에서 반지름만큼 제한 (`DropController`가 카메라 영역 기준으로 계산) | 화면 좌우 끝에서 반지름만큼 제한 |
 | 화면 | 세로 9:16. 카메라 정사영 크기 15, 중심 (0, 5.5)(컨테이너가 화면 폭의 약 60%). `CanvasScaler` 기준 해상도 1080×1920, 폭 기준(Match 0). 점수 왼쪽 위, NEXT 오른쪽 위 | 세로 9:16, 아이템 버튼은 컨테이너 아래 여백 |
 | 단계 수 | 0~10단계 (11단계) | 0~15단계 (16단계, 공룡~블랙홀 추가) |
-| 골드·아이템 | 없음 | 판 점수의 10% 골드, 흔들기·컨테이너 확장 |
+| 골드·아이템 | 판이 끝날 때(게임오버·다시하기) 점수의 10% 골드 지급, `PlayerPrefs` 저장, 상단·결과창 표시 (`GoldManager`). 아이템 없음 | 판 점수의 10% 골드, 흔들기·컨테이너 확장 |
 | 게임오버 | 기준 반지름 원이 카메라 영역과 전혀 겹치지 않으면 즉시 (`GameManager.CheckOffscreen`, 상하좌우 모두) | 기준 반지름 원이 화면 밖으로 완전히 벗어나면 즉시 |
 | 머지·드롭 이벤트 | `GameManager`의 `Merged`(머지 후 새 단계·위치)·`Dropped`(`DropPiece`로 드롭 시 단계·위치). 아직 구독자 없음 | `Merged`·`Dropped` 이벤트 |
 | 화면 흐름 | 씬 하나(`SampleScene`), 켜면 바로 플레이 | `Title` → `Game` 씬, 결과창·일시정지 메뉴에 "타이틀로" |
