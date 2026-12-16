@@ -9,6 +9,7 @@ public class DropController : MonoBehaviour
 {
     [SerializeField] private GameManager manager;
     [SerializeField] private InputReader input;
+    [SerializeField] private ContainerShaker shaker;
     [SerializeField] private Camera cam;
     [Tooltip("들고 있는 슬라임 표시 위치. 이 오브젝트의 y가 드롭 높이")]
     [SerializeField] private Transform dropPoint;
@@ -23,8 +24,13 @@ public class DropController : MonoBehaviour
     private GameObject heldVisual;
     private GameObject nextVisual;
 
+    private bool CanDrop => manager.State == GameState.Playing && (shaker == null || !shaker.Active);
+
     private void Start()
     {
+        // 씬 갱신 중 직렬화된 참조가 누락되면 시작할 때 한 번만 찾는다.
+        if (shaker == null) shaker = FindFirstObjectByType<ContainerShaker>();
+
         currentTier = manager.Config.RandomDropTier();
         nextTier = manager.Config.RandomDropTier();
         cooldownLeft = 0f;
@@ -34,7 +40,7 @@ public class DropController : MonoBehaviour
 
     private void Update()
     {
-        if (manager.State != GameState.Playing)
+        if (!CanDrop)
         {
             heldVisual.SetActive(false);
             return;
@@ -65,7 +71,7 @@ public class DropController : MonoBehaviour
     /// <summary>x 위치(화면 안쪽으로 제한)에서 현재 슬라임을 떨어뜨린다.</summary>
     private void DropAt(float x)
     {
-        if (manager.State != GameState.Playing || cooldownLeft > 0f) return;
+        if (!CanDrop || cooldownLeft > 0f) return;
 
         MoveTo(x);
         manager.DropPiece(currentTier, dropPoint.position);
