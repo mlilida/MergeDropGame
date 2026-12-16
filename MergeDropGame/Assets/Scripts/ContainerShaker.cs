@@ -1,30 +1,23 @@
 using UnityEngine;
 
-/// <summary>벽과 바닥은 물리 스텝에서 이동하고, 윤곽선은 보간된 벽을 따라간다.</summary>
+/// <summary>벽과 바닥은 물리 스텝에서 이동하고, 자식 스프라이트는 보간된 벽을 따라간다.</summary>
 public class ContainerShaker : MonoBehaviour
 {
     [SerializeField] private Rigidbody2D left;
     [SerializeField] private Rigidbody2D right;
     [SerializeField] private Rigidbody2D floor;
     [SerializeField] private BoxCollider2D lid;
-    [SerializeField] private LineRenderer outline;
     [SerializeField, Min(0.02f)] private float duration = 1f;
     [SerializeField, Min(0f)] private float amplitude = 0.3f;
     [SerializeField, Min(0f)] private float frequency = 4f;
 
     private Vector2 leftStart, rightStart, floorStart;
     private float elapsed;
-    private readonly Vector3[] corners = new Vector3[4];
-    private readonly Vector3[] rendered = new Vector3[4];
-    private float initialLeft, initialRight;
 
     public bool Active { get; private set; }
 
     private void Awake()
     {
-        outline.GetPositions(corners);
-        initialLeft = left.position.x;
-        initialRight = right.position.x;
         lid.enabled = false;
     }
 
@@ -64,14 +57,5 @@ public class ContainerShaker : MonoBehaviour
         left.MovePosition(leftStart + shift);
         right.MovePosition(rightStart + shift);
         floor.MovePosition(floorStart + shift);
-    }
-
-    private void LateUpdate()
-    {
-        float dxLeft = left.transform.position.x - initialLeft;
-        float dxRight = right.transform.position.x - initialRight;
-        for (int i = 0; i < corners.Length; i++)
-            rendered[i] = corners[i] + Vector3.right * (i < 2 ? dxLeft : dxRight);
-        outline.SetPositions(rendered);
     }
 }

@@ -1,15 +1,16 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class TitleView : MonoBehaviour
 {
-    [SerializeField] private Text goldText;
+    [SerializeField] private TextMeshProUGUI goldText;
     [SerializeField] private Button startButton;
 
     private void OnEnable()
     {
-        goldText.text = $"보유 골드: {GoldManager.Saved}";
+        goldText.text = $"보유 골드  {GoldManager.Saved}";
         startButton.onClick.AddListener(StartGame);
     }
 

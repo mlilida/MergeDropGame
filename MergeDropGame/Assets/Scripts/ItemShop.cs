@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -18,9 +19,9 @@ public class ItemShop : MonoBehaviour
 
     private void OnEnable()
     {
-        shakeButton.GetComponentInChildren<Text>().text = $"흔들기   {prices.shakePrice} G";
+        shakeButton.GetComponentInChildren<TextMeshProUGUI>().text = $"흔들기   {prices.shakePrice} G";
         shakeButton.onClick.AddListener(BuyShake);
-        expandButton.GetComponentInChildren<Text>().text = $"확장   {prices.expandPrice} G";
+        expandButton.GetComponentInChildren<TextMeshProUGUI>().text = $"확장   {prices.expandPrice} G";
         expandButton.onClick.AddListener(BuyExpand);
     }
 

@@ -1,11 +1,11 @@
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 /// <summary>GameManager.ScoreChanged를 구독해 점수 텍스트를 갱신한다.</summary>
 public class ScoreView : MonoBehaviour
 {
     [SerializeField] private GameManager manager;
-    [SerializeField] private Text scoreText;
+    [SerializeField] private TextMeshProUGUI scoreText;
 
     private void OnEnable() => manager.ScoreChanged += Refresh;
     private void OnDisable() => manager.ScoreChanged -= Refresh;
@@ -14,6 +14,6 @@ public class ScoreView : MonoBehaviour
 
     private void Refresh(int score)
     {
-        scoreText.text = $"Score: {score}";
+        scoreText.text = $"점수  {score}";
     }
 }
