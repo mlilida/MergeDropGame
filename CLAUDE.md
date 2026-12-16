@@ -23,6 +23,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 이슈마다 브랜치: `feature/<번호>-<slug>`, `fix/<번호>-<slug>`
 - PR 본문에 `Closes #<번호>`. `main`에 직접 커밋하지 않음
 
+## 아트·사운드
+
+- 아트 작업은 docs/art-style-guide.md, 사운드 작업은 docs/sound-style-guide.md를 먼저 읽고 따른다
+
 ## 하지 말 것
 
 - `.meta` 파일, 씬·프리팹 파일을 텍스트로 직접 수정
