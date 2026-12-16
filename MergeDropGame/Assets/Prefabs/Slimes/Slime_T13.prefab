@@ -173,7 +173,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 0f43eecf5f3327149ba8d68932466e24, type: 2}
     - target: {fileID: 6455024725655787987, guid: 5cfd0ea851e85ed49a0e23dafef6c03e, type: 3}
       propertyPath: tier
-      value: 13
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 6455024725655787987, guid: 5cfd0ea851e85ed49a0e23dafef6c03e, type: 3}
       propertyPath: radius

@@ -61,7 +61,7 @@ public sealed class GameAudio : MonoBehaviour
 
     private void OnDrop(int tier, Vector2 position) => player.PlayEffect(drop);
     private void OnMerge(int tier, Vector2 position) =>
-        player.PlayEffect(merge, Mathf.Lerp(1.2f, 0.7f, tier / 15f));
+        player.PlayEffect(merge, Mathf.Lerp(1.2f, 0.7f, tier / (float)Mathf.Max(1, game.Config.MaxTier)));
     private void OnShake() => player.PlayEffect(shake);
     private void OnExpand() => player.PlayEffect(expand);
 

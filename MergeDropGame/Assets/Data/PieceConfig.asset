@@ -13,30 +13,15 @@ MonoBehaviour:
   m_Name: PieceConfig
   m_EditorClassIdentifier: Assembly-CSharp::PieceConfig
   tiers:
-  - prefab: {fileID: 6737536522031936735, guid: 85ebf3b755dd63749af1e1b79243e283, type: 3}
-    score: 1
-    dropWeight: 30
-  - prefab: {fileID: 7705098064326003691, guid: b01b6fe88307819408f8da952f708fc1, type: 3}
-    score: 2
-    dropWeight: 25
-  - prefab: {fileID: 7587768108980526428, guid: 05fea03342ed64343aeff821f5f5ec26, type: 3}
-    score: 4
-    dropWeight: 20
-  - prefab: {fileID: 5312083338726166227, guid: 2543788d059d34e41b55332b7e6ea3e6, type: 3}
-    score: 8
-    dropWeight: 15
-  - prefab: {fileID: 93684800596379845, guid: bf7c6ada639dc9741bda61a904f7bff1, type: 3}
-    score: 16
-    dropWeight: 10
   - prefab: {fileID: 5656885920490946010, guid: 8f33de98111871b49b7a3340a53adb63, type: 3}
     score: 32
-    dropWeight: 0
+    dropWeight: 45
   - prefab: {fileID: 3655291303530907841, guid: 1697b011cbd942c4995b7ebc14468157, type: 3}
     score: 64
-    dropWeight: 0
+    dropWeight: 35
   - prefab: {fileID: 9113910993410342196, guid: ae5d2b70e4cee0e49b710050f3f01c52, type: 3}
     score: 128
-    dropWeight: 0
+    dropWeight: 20
   - prefab: {fileID: 5402774257879270953, guid: 54d4d99b9e862ac45981bedf0ffdd348, type: 3}
     score: 256
     dropWeight: 0
