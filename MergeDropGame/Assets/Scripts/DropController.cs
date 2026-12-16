@@ -18,6 +18,9 @@ public class DropController : MonoBehaviour
     [Tooltip("드롭 표시·미리보기가 슬라임보다 앞에 그려지도록 더하는 정렬 순서")]
     [SerializeField] private int previewSortingOffset = 1;
 
+    // NEXT 프레임의 글자 아래에 발광까지 들어가는 몸체 지름(월드 단위).
+    private const float NextDiameter = 1.65f;
+
     private int currentTier;
     private int nextTier;
     private float cooldownLeft;
@@ -122,7 +125,7 @@ public class DropController : MonoBehaviour
         var visual = Instantiate(prefab.Visual, anchor);
         visual.localPosition = Vector3.zero;
         visual.localRotation = Quaternion.identity;
-        visual.localScale = Vector3.one * prefab.VisualScale;
+        visual.localScale = Vector3.one * (anchor == nextPreview ? NextDiameter : prefab.VisualScale);
         foreach (var sr in visual.GetComponentsInChildren<SpriteRenderer>())
             sr.sortingOrder += previewSortingOffset;
         shown = visual.gameObject;
