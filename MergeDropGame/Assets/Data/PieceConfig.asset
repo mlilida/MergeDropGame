@@ -46,3 +46,18 @@ MonoBehaviour:
   - prefab: {fileID: 4471431814034449692, guid: 56f719110614ed644a9aefae71ae8c80, type: 3}
     score: 1024
     dropWeight: 0
+  - prefab: {fileID: 3445128611038563576, guid: 3c5f86515c273cf40a2bdf41052fd20c, type: 3}
+    score: 2048
+    dropWeight: 0
+  - prefab: {fileID: 8517991458713384161, guid: 43bed722ec90d9741b5fc6fefa057acb, type: 3}
+    score: 4096
+    dropWeight: 0
+  - prefab: {fileID: 3167097444579389666, guid: efedb6e38a6c85e4fa15d47ad2f24c70, type: 3}
+    score: 8192
+    dropWeight: 0
+  - prefab: {fileID: 7913885884215776766, guid: 2daea36da8c415d4b91ae12d13bc30f4, type: 3}
+    score: 16384
+    dropWeight: 0
+  - prefab: {fileID: 223053081443132838, guid: fd7921df9389d384aa134890776794ed, type: 3}
+    score: 32768
+    dropWeight: 0
