@@ -77,6 +77,27 @@ public sealed class AudioManager : MonoBehaviour
         return false;
     }
 
+    // 결과음이 연쇄 머지에 밀리지 않게 하고, 팡파르는 종료음의 마지막 박 뒤에 예약한다.
+    public void PlayResult(AudioClip ending, AudioClip fanfare)
+    {
+        StopEffects();
+        if (SfxVolume <= 0f || !ending) return;
+        voices[0].PlayOneShot(ending);
+        if (!fanfare) return;
+        voices[1].clip = fanfare;
+        voices[1].PlayScheduled(AudioSettings.dspTime + ending.length);
+    }
+
+    public void StopEffects()
+    {
+        foreach (var source in voices)
+        {
+            source.Stop();
+            source.clip = null;
+            source.pitch = 1f;
+        }
+    }
+
     public void SetBgm(float value)
     {
         BgmVolume = Mathf.Clamp01(value);

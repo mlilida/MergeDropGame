@@ -15,8 +15,8 @@
 | `StateChanged` | 새 `GameState` | 상태가 실제로 바뀔 때 (같은 상태로의 전환은 무시) | `GameOverView`, `PauseView` |
 | `ScoreChanged` | 현재 점수 | 시작 시(0), 머지로 점수가 오를 때 | `ScoreView` |
 | `GameEnded` | 최종 점수 | 판이 끝날 때 한 번: 게임오버(`StateChanged` 직후), 또는 게임오버 전 "다시하기"(씬 로드 직전) | `GameOverView`, `GoldManager` (최고 점수 #41에서도 사용) |
-| `Merged` | 새 단계, 생성 위치 | 머지로 새 슬라임이 생성될 때 | 없음 (효과음 #43·머지 연출 #47·카메라 흔들림 #48에서 사용) |
-| `Dropped` | 단계, 드롭 위치 | 플레이어가 슬라임을 드롭할 때 (`DropPiece`) | 없음 (효과음 #43에서 사용) |
+| `Merged` | 새 단계, 생성 위치 | 머지로 새 슬라임이 생성될 때 | `GameAudio` (#43) |
+| `Dropped` | 단계, 드롭 위치 | 플레이어가 슬라임을 드롭할 때 (`DropPiece`) | `GameAudio` (#43) |
 
 - "다시하기"·"타이틀로"로 판을 끝낼 때도 씬을 로드하기 전에 `GameEnded`를 한 번 발생시킨다. 골드·최고 점수가 판이 끝나는 경로마다 따로 처리하지 않고 이 이벤트 하나로 처리되게 하기 위해서다(#23, #40). `GameManager.LeaveRound()`는 이미 게임오버였으면 다시 보내지 않는다.
 
@@ -149,7 +149,7 @@ Slime_T03 (루트)
 | `SfxVolume` | float (0~1) | 0.8 | `AudioManager` (#42) |
 
 - 골드는 저장 데이터가 아니다(`PlayerPrefs`에 두지 않음). `GoldManager` (`GameManager` 오브젝트): `GameEnded`를 받아 `floor(score × rate)`(기본 0.1, 인스펙터에서 조정)를 더하고 `Earned(획득, 보유)`를 알린다. 아이템 구매 때 `TrySpend(가격)`으로 뺀다. 보유 골드가 바뀌면 `GoldChanged`를 알린다. 보유 골드는 정적 값이라 씬이 바뀌어도 유지되고 게임을 끄면 0이 된다(플레이 시작 때 `RuntimeInitializeOnLoadMethod`로 0으로 초기화). 타이틀처럼 `GameManager`가 없는 씬에서는 정적 `GoldManager.Held`로 읽는다.
-- `BestScoreStore`: `GameEnded`를 받아 점수가 더 크면 갱신하고, 이번 판에 갱신했는지(`IsNewRecord`)를 결과창에 알려 준다.
+- `BestScoreStore`: `GameEnded`를 받아 점수가 더 크면 갱신하고, 이번 판의 갱신 여부를 반환한다. 게임 오버에서만 팡파르를 예약한다. 결과창 표시는 #41에서 연결한다.
 - 타이틀 씬에는 `GameManager`가 없으므로, 최고 점수는 저장 데이터를 읽는 정적 접근(또는 씬에 상관없이 쓰는 작은 저장 클래스)으로 읽는다.
 
 ## 사운드 (`AudioManager`)
@@ -165,6 +165,7 @@ Slime_T03 (루트)
 - 재생 시점은 이벤트 구독으로 연결한다. 드롭·머지 → `Dropped`·`Merged`, 게임오버 → `StateChanged`(`GameOver`), 신기록 → 결과창, 아이템 → 각 아이템 발동, 버튼 → 공통 버튼 컴포넌트.
 - 일시정지가 `Time.timeScale = 0`이어도 `AudioSource`는 계속 재생되므로 BGM·버튼 소리는 그대로 난다. `AudioListener.pause`는 쓰지 않는다.
 - 볼륨 패널(`VolumePanel`)은 프리팹 하나로 만들어 타이틀과 일시정지 메뉴에 같이 쓴다.
+- `GameAudio`는 게임 씬에서 드롭·머지와 구매 성공 이벤트를 구독한다. 머지 피치 배율은 새 단계에 따라 1.2에서 0.7까지 낮춘다. 결과음은 연쇄 효과음을 중단하고 재생한다. 씬이 바뀌면 남은 게임 효과음과 예약을 취소한다.
 - 음원은 `Assets/Audio/BGM/`, `Assets/Audio/SFX/`에 두고 출처는 `docs/credits.md`에 기록한다.
 
 ## 연출
@@ -265,10 +266,10 @@ Slime_T03 (루트)
 | 단계 수 | 0~15단계 (16단계). 11~15 공룡·마그마·얼음·태양·블랙홀 임시 외형, 반지름 1.72~3.02, 점수 2048~32768. 15단계끼리는 합쳐지지 않음 | 0~15단계 (16단계, 공룡~블랙홀 추가) |
 | 골드·아이템 | 판이 끝날 때(게임오버·다시하기) 점수의 10% 골드 지급, 저장하지 않음(게임을 끄면 0), 상단·결과창 표시 (`GoldManager`). 흔들기 5,000골드. 입구를 막고 1초 동안 이동하며 드롭 차단. 확장 15,000골드, 판당 1회. 두 효과는 동시에 실행할 수 없음 | 판 점수의 10% 골드, 흔들기·컨테이너 확장 |
 | 게임오버 | 기준 반지름 원이 카메라 영역과 전혀 겹치지 않으면 즉시 (`GameManager.CheckOffscreen`, 상하좌우 모두) | 기준 반지름 원이 화면 밖으로 완전히 벗어나면 즉시 |
-| 머지·드롭 이벤트 | `GameManager`의 `Merged`(머지 후 새 단계·위치)·`Dropped`(`DropPiece`로 드롭 시 단계·위치). 아직 구독자 없음 | `Merged`·`Dropped` 이벤트 |
+| 머지·드롭 이벤트 | `GameManager`의 `Merged`(머지 후 새 단계·위치)·`Dropped`(`DropPiece`로 드롭 시 단계·위치). `GameAudio`가 두 이벤트를 구독 | `Merged`·`Dropped` 이벤트 |
 | 화면 흐름 | `Title`(보유 골드·시작) → `Game`, 결과창·일시정지에서 타이틀 복귀 및 판당 한 번 골드 정산 | `Title` → `Game` 씬, 결과창·일시정지 메뉴에 "타이틀로" |
-| 최고 점수 | 없음 | `PlayerPrefs` 저장, 타이틀·결과창 표시, 갱신 시 "NEW!" |
-| 사운드 | 공용 AudioManager·MainMixer, 타이틀·일시정지 볼륨 패널과 설정 저장(#42). 실제 음원 연결은 #43에서 진행 | BGM·효과음, AudioMixer, 볼륨 슬라이더(타이틀·일시정지) |
+| 최고 점수 | 신기록 소리 판정을 위한 저장과 비교 구현. 타이틀·결과창 표시는 #41에서 진행 | `PlayerPrefs` 저장, 타이틀·결과창 표시, 갱신 시 "NEW!" |
+| 사운드 | 공용 AudioManager·MainMixer, 타이틀·일시정지 볼륨 패널과 설정 저장(#42). 공통 루프 1곡 및 효과음 7종 연결(#43) | BGM·효과음, AudioMixer, 볼륨 슬라이더(타이틀·일시정지) |
 | 아트 | 시선 추적과 원소 셰이더를 적용한 16단계 슬라임(#88), 파란 바구니와 흰 모눈 배경(#45), 타이틀·HUD·버튼·패널은 Jua SDF와 `TextMeshProUGUI`(#46) | 초안 기반 최종 아트, `TextMeshProUGUI` |
 | 머지 연출 | 없음 | 팝·파티클·점수 팝업 |
 | 카메라 흔들림 | 없음 | 10단계 이상 머지 때 흔들림 |

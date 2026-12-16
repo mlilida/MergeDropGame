@@ -13,6 +13,9 @@ public class ItemShop : MonoBehaviour
     [SerializeField] private ContainerExpander expander;
     [SerializeField] private Button expandButton;
 
+    public event System.Action ShakeStarted;
+    public event System.Action ExpandStarted;
+
     private bool Available => game.State == GameState.Playing && !shaker.Active && !expander.Active;
     private bool CanExpand => Available && !expander.Used && gold.Gold >= prices.expandPrice;
     private bool CanShake => Available && gold.Gold >= prices.shakePrice && shaker.CanShake(game);
@@ -39,11 +42,15 @@ public class ItemShop : MonoBehaviour
 
     private void BuyExpand()
     {
-        if (CanExpand && gold.TrySpend(prices.expandPrice)) expander.Begin();
+        if (!CanExpand || !gold.TrySpend(prices.expandPrice)) return;
+        expander.Begin();
+        ExpandStarted?.Invoke();
     }
 
     private void BuyShake()
     {
-        if (CanShake && gold.TrySpend(prices.shakePrice)) shaker.Begin();
+        if (!CanShake || !gold.TrySpend(prices.shakePrice)) return;
+        shaker.Begin();
+        ShakeStarted?.Invoke();
     }
 }
