@@ -14,17 +14,17 @@
 | --- | --- | --- | --- |
 | `StateChanged` | 새 `GameState` | 상태가 실제로 바뀔 때 (같은 상태로의 전환은 무시) | `GameOverView`, `PauseView` |
 | `ScoreChanged` | 현재 점수 | 시작 시(0), 머지로 점수가 오를 때 | `ScoreView` |
-| `GameEnded` | 최종 점수 | 게임오버가 될 때 한 번 (`StateChanged` 직후) | 없음 (결과창 #16·골드 #23·최고 점수 #41에서 사용) |
+| `GameEnded` | 최종 점수 | 판이 끝날 때 한 번: 게임오버(`StateChanged` 직후), 또는 게임오버 전 "다시하기"(씬 로드 직전) | `GameOverView` (골드 #23·최고 점수 #41에서도 사용) |
 | `Merged` | 새 단계, 생성 위치 | 머지로 새 슬라임이 생성될 때 | 없음 (효과음 #43·머지 연출 #47·카메라 흔들림 #48에서 사용) |
 | `Dropped` | 단계, 드롭 위치 | 플레이어가 슬라임을 드롭할 때 (`DropPiece`) | 없음 (효과음 #43에서 사용) |
 
-- "다시하기"·"타이틀로"로 판을 끝낼 때도 씬을 로드하기 전에 `GameEnded`를 한 번 발생시킨다. 골드·최고 점수가 판이 끝나는 경로마다 따로 처리하지 않고 이 이벤트 하나로 처리되게 하기 위해서다(#23, #40).
+- "다시하기"·"타이틀로"로 판을 끝낼 때도 씬을 로드하기 전에 `GameEnded`를 한 번 발생시킨다. 골드·최고 점수가 판이 끝나는 경로마다 따로 처리하지 않고 이 이벤트 하나로 처리되게 하기 위해서다(#23, #40). `GameManager.Restart()`는 이미 게임오버였으면 다시 보내지 않는다.
 
 UI 컴포넌트:
 
 - `ScoreView` (`Canvas/ScoreText`): `ScoreChanged`를 받아 `Score: N` 텍스트를 갱신한다.
-- `GameOverView` (`Canvas`): `StateChanged`를 받아 게임오버 UI(`GameOverText`)를 `GameOver`일 때만 켠다. 꺼진 오브젝트에 붙이면 구독이 끊기므로 대상 바깥(항상 켜진 `Canvas`)에 붙인다.
-- `PauseView` (`Canvas`): `StateChanged`를 받아 일시정지 메뉴(`PauseMenu`)를 `Paused`일 때만 켜고, 상단 일시정지 버튼(`PauseButton`)을 `GameOver`에서 숨긴다. 일시정지 버튼은 `TogglePause()`, 메뉴의 "재개" 버튼은 `Resume()`을 부른다.
+- `GameOverView` (`Canvas`): `StateChanged`를 받아 결과창(`GameOverPanel`: "GAME OVER", 이번 판 점수, "다시하기" 버튼)을 `GameOver`일 때만 켜고, `GameEnded`로 점수를 채운다. "다시하기"는 `Restart()`를 부른다. 꺼진 오브젝트에 붙이면 구독이 끊기므로 대상 바깥(항상 켜진 `Canvas`)에 붙인다.
+- `PauseView` (`Canvas`): `StateChanged`를 받아 일시정지 메뉴(`PauseMenu`)를 `Paused`일 때만 켜고, 상단 일시정지 버튼(`PauseButton`)을 `GameOver`에서 숨긴다. 일시정지 버튼은 `TogglePause()`, 메뉴의 "재개" 버튼은 `Resume()`, "다시하기" 버튼은 `Restart()`를 부른다.
 - 구독은 `OnEnable`/`OnDisable`에서 하고, `Start`에서 현재 값으로 한 번 갱신한다(스크립트 실행 순서와 무관하게 초기 표시가 맞도록).
 
 ## 화면 흐름 (씬 구성)
@@ -248,16 +248,16 @@ Slime_T03 (루트)
 
 ## 현재 구현과의 차이
 
-코어 구현(커밋 `828691c`)에 슬라임 프리팹화(#9), Input Actions 전환(#10), 게임 상태·이벤트 분리(#34), 머지·드롭 이벤트(#39), 슬라임 변형(#20), 세로 화면(#55), 슬라임 질량(#14), 슬라임 달라붙기(#60), 일시정지(#15)까지 반영한 기준. 아래쪽 화면 흐름부터 빌드까지는 M3·M4 항목이다. 이 차이를 메우는 작업은 이슈로 따로 진행한다.
+코어 구현(커밋 `828691c`)에 슬라임 프리팹화(#9), Input Actions 전환(#10), 게임 상태·이벤트 분리(#34), 머지·드롭 이벤트(#39), 슬라임 변형(#20), 세로 화면(#55), 슬라임 질량(#14), 슬라임 달라붙기(#60), 일시정지(#15), 재시작 방식(#16)까지 반영한 기준. 아래쪽 화면 흐름부터 빌드까지는 M3·M4 항목이다. 이 차이를 메우는 작업은 이슈로 따로 진행한다.
 
 | 항목 | 현재 구현 | 목표 |
 | --- | --- | --- |
 | 단계 데이터 | `PieceConfig.Tier` = 프리팹, 점수, 드롭 가중치(`dropWeight`) | `PieceConfig.Tier` = 프리팹, 점수, 드롭 가중치 |
 | 외형 | 프리팹마다 원 스프라이트 하나에 단색 (11~15단계 프리팹은 회색 임시값) | 단계별 슬라임 외형(무지개·미러볼 포함) |
 | 드롭 확률 | `dropWeight` 가중치 (0~4단계 30, 25, 20, 15, 10) | `dropWeight` 가중치 |
-| 입력 | Input Actions 에셋 `MergeDropInput`(Aim, Drop, Pause)을 `InputReader`가 소유. Pause는 `GameManager`가 읽어 일시정지 토글. EventSystem은 `InputSystemUIInputModule`, `DropController`는 `IsPointerOverGameObject()`로 UI 위 클릭을 드롭에서 거름. R 키 재시작은 `InputReader`에서 `Keyboard.current`로 임시 유지 (#16에서 제거) | Input Actions 에셋 (Aim, Drop, Pause) |
-| 게임 상태 | `GameState`(Playing, Paused, GameOver)와 `StateChanged`·`ScoreChanged`·`GameEnded` 이벤트, UI는 `ScoreView`·`GameOverView`·`PauseView`가 구독. Esc·상단 일시정지 버튼으로 `Playing` ↔ `Paused` 전환(`timeScale` 0), 일시정지 메뉴("재개") | Pause 액션·일시정지 메뉴로 `Playing` ↔ `Paused` 전환 |
-| 재시작 | R 키로 언제든 즉시 재시작 | 일시정지 메뉴·결과창의 "다시하기" 버튼으로만 |
+| 입력 | Input Actions 에셋 `MergeDropInput`(Aim, Drop, Pause)을 `InputReader`가 소유. Pause는 `GameManager`가 읽어 일시정지 토글. EventSystem은 `InputSystemUIInputModule`, `DropController`는 `IsPointerOverGameObject()`로 UI 위 클릭을 드롭에서 거름. | Input Actions 에셋 (Aim, Drop, Pause) |
+| 게임 상태 | `GameState`(Playing, Paused, GameOver)와 `StateChanged`·`ScoreChanged`·`GameEnded` 이벤트, UI는 `ScoreView`·`GameOverView`·`PauseView`가 구독. Esc·상단 일시정지 버튼으로 `Playing` ↔ `Paused` 전환(`timeScale` 0), 일시정지 메뉴("재개"·"다시하기") | Pause 액션·일시정지 메뉴로 `Playing` ↔ `Paused` 전환 |
+| 재시작 | 일시정지 메뉴·결과창(점수 표시)의 "다시하기" 버튼으로만, 씬 다시 로드. 결과창의 최고 점수·골드 표시는 #23·#41에서 추가 | 일시정지 메뉴·결과창의 "다시하기" 버튼으로만 |
 | 질량 | `Slime_Base`에서 Use Auto Mass, 콜라이더 density 1(Variant 오버라이드 없음), 물리 재질 `Data/Slime.physicsMaterial2D`(bounciness 0, friction 0.4). 질량 ∝ 반지름² | 밀도 동일(Use Auto Mass), 질량 ∝ 반지름² |
 | 1~10단계 점수 | 3, 6, 10, 15, 21, 28, 36, 45, 55, 66 | 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024 |
 | 5~10단계 색 | 청록 → 보라 색상환 | 파랑, 보라, 흰색, 검은색, 무지개, 미러볼 |

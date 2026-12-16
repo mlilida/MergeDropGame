@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 /// <summary>
 /// 게임 입력을 한 곳에서 소유한다. <see cref="MergeDropInput"/> 인스턴스를 만들고 켜고 끄며,
@@ -13,11 +12,6 @@ public class InputReader : MonoBehaviour
     public Vector2 AimScreenPosition => input.Gameplay.Aim.ReadValue<Vector2>();
     public bool DropPressed => input.Gameplay.Drop.WasPressedThisFrame();
     public bool PausePressed => input.Gameplay.Pause.WasPressedThisFrame();
-
-    /// <summary>
-    /// 임시: R 키 재시작. "다시하기" 버튼(#16)이 들어오면 제거한다.
-    /// </summary>
-    public bool RestartPressed => Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame;
 
     private void OnEnable()
     {

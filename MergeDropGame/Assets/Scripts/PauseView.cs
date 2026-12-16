@@ -13,12 +13,14 @@ public class PauseView : MonoBehaviour
     [Tooltip("화면 상단 일시정지 버튼. 게임오버 후에는 숨긴다")]
     [SerializeField] private Button pauseButton;
     [SerializeField] private Button resumeButton;
+    [SerializeField] private Button restartButton;
 
     private void OnEnable()
     {
         manager.StateChanged += Refresh;
         pauseButton.onClick.AddListener(manager.TogglePause);
         resumeButton.onClick.AddListener(manager.Resume);
+        restartButton.onClick.AddListener(manager.Restart);
     }
 
     private void OnDisable()
@@ -26,6 +28,7 @@ public class PauseView : MonoBehaviour
         manager.StateChanged -= Refresh;
         pauseButton.onClick.RemoveListener(manager.TogglePause);
         resumeButton.onClick.RemoveListener(manager.Resume);
+        restartButton.onClick.RemoveListener(manager.Restart);
     }
 
     private void Start() => Refresh(manager.State);
