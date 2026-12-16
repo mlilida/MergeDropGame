@@ -39,6 +39,14 @@ public class GameManager : MonoBehaviour
     /// <summary>플레이어가 슬라임을 드롭할 때. 인자는 단계, 드롭 위치.</summary>
     public event Action<int, Vector2> Dropped;
 
+    // 화면 밖 판정 영역의 중심. 카메라 흔들림에 영향받지 않게 시작할 때 고정한다
+    private Vector2 screenCenter;
+
+    private void Awake()
+    {
+        screenCenter = cam.transform.position;
+    }
+
     private void Start()
     {
         Time.timeScale = 1f;
@@ -135,7 +143,7 @@ public class GameManager : MonoBehaviour
     /// <summary>기준 반지름 원이 카메라 영역과 전혀 겹치지 않는 슬라임이 있으면 즉시 게임오버.</summary>
     private void CheckOffscreen()
     {
-        Vector2 center = cam.transform.position;
+        Vector2 center = screenCenter;
         float halfH = cam.orthographicSize;
         Vector2 half = new(halfH * cam.aspect, halfH);
 
