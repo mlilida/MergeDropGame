@@ -41,6 +41,6 @@ public class ContainerExpander : MonoBehaviour
         left.MovePosition(leftStart - shift);
         right.MovePosition(rightStart + shift);
         floor.size = new Vector2(floorWidth + width, floor.size.y);
-        floorArt.size = floor.size;
+        if (floorArt != null) floorArt.size = floor.size;
     }
 }
