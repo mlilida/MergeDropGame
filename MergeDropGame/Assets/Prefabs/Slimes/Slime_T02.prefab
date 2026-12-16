@@ -51,7 +51,7 @@ PrefabInstance:
     - target: {fileID: 2993955066093207527, guid: 5cfd0ea851e85ed49a0e23dafef6c03e, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 897fbef8e9eaf35419a6174df4a7974b, type: 3}
+      objectReference: {fileID: 21300000, guid: 7732b621df119534993f523944617c67, type: 3}
     - target: {fileID: 2993955066093207527, guid: 5cfd0ea851e85ed49a0e23dafef6c03e, type: 3}
       propertyPath: m_Color.b
       value: 1
@@ -64,6 +64,10 @@ PrefabInstance:
       propertyPath: m_Color.r
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 2993955066093207527, guid: 5cfd0ea851e85ed49a0e23dafef6c03e, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b93c621f63e19954385bd0fc9b000247, type: 2}
     - target: {fileID: 6455024725655787987, guid: 5cfd0ea851e85ed49a0e23dafef6c03e, type: 3}
       propertyPath: tier
       value: 2

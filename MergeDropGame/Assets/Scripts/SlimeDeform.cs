@@ -178,6 +178,24 @@ public class SlimeDeform : MonoBehaviour
         return false;
     }
 
+    private MeshRenderer faceRenderer;
+    private MaterialPropertyBlock faceProperties;
+    private static readonly int GazeId = Shader.PropertyToID("_Gaze");
+
+    private void LateUpdate()
+    {
+        if (faceRenderer == null) return;
+        var target = piece.GazeTarget;
+        Vector2 gaze = Vector2.zero;
+        if (target != null && target != piece)
+        {
+            Vector3 local = faceRenderer.transform.InverseTransformPoint(target.transform.position);
+            gaze = ((Vector2)local).normalized;
+        }
+        faceProperties.SetVector(GazeId, new Vector4(gaze.x, gaze.y, 0, 0));
+        faceRenderer.SetPropertyBlock(faceProperties);
+    }
+
     private void BuildMesh()
     {
         var sr = piece.Visual.GetComponentInChildren<SpriteRenderer>();
@@ -233,6 +251,8 @@ public class SlimeDeform : MonoBehaviour
             {
                 var block = new MaterialPropertyBlock();
                 block.SetTexture("_MainTex", sr.sprite.texture);
+                faceRenderer = mr;
+                faceProperties = block;
                 mr.SetPropertyBlock(block);
             }
             sr.enabled = false;
