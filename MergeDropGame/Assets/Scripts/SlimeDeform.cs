@@ -38,11 +38,19 @@ public class SlimeDeform : MonoBehaviour
     // 직전 물리 스텝의 충돌 콜백에서 모은 접점 (로컬 바깥 법선, 눌림 비율, 착지 여부)
     private readonly List<(Vector2 dir, float amount, bool isImpact)> contacts = new();
 
-    [Tooltip("10단계 이상에서만 쓰는 미리보기용 발광 마스크")]
+    [Tooltip("10단계 이상에서만 쓰는 미리보기용 발광 마스크. 색과 알파(세기)를 플레이 중 발광에도 쓴다")]
     [SerializeField] private SpriteRenderer glow;
+    [Tooltip("몸체 윤곽 바깥으로 빛이 퍼지는 폭(기준 반지름 대비). 단계가 클수록 크게 둔다")]
+    [SerializeField, Range(0f, 1f)] private float glowWidth = 0.16f;
+
+    // 발광 마스크(링)에서 몸체 윤곽과 빛 끝에 대응하는 반지름(텍스처 반폭 대비). 0.81에서 가장 밝다
+    private const float glowInnerUV = 0.8f;
+    private const float glowOuterUV = 0.96f;
 
     private Mesh mesh;
     private Vector3[] meshVertices;
+    private Mesh glowMesh;
+    private Vector3[] glowVertices;
 
     private void Awake()
     {
@@ -161,6 +169,7 @@ public class SlimeDeform : MonoBehaviour
         }
         mesh.vertices = meshVertices;
         mesh.RecalculateBounds();
+        UpdateGlow();
     }
 
     private bool HasImpact()
@@ -231,27 +240,64 @@ public class SlimeDeform : MonoBehaviour
         }
     }
 
-    // 몸체 메시를 공유해 눌린 윤곽을 따라간다. 미리보기는 기존 SpriteRenderer를 사용한다.
+    // 몸체 윤곽에 붙은 링 메시. 안쪽 꼭짓점은 몸체 윤곽, 바깥 꼭짓점은 glowWidth만큼 바깥이라
+    // 폭을 키워도 빛이 몸체에서 떨어지지 않고, 눌린 윤곽도 따라간다. 미리보기는 기존 SpriteRenderer를 사용한다.
     private void BuildGlow(MeshRenderer body)
     {
         glow.enabled = false;
         var halo = new GameObject("BlobGlow");
         halo.transform.SetParent(body.transform, false);
-        float diameter = glow.sprite.bounds.size.x * glow.transform.localScale.x;
-        halo.transform.localScale = Vector3.one * (diameter * 0.98f);
-        halo.AddComponent<MeshFilter>().sharedMesh = mesh;
+
+        glowMesh = new Mesh { name = "SlimeGlow" };
+        glowMesh.MarkDynamic();
+        glowVertices = new Vector3[n * 2];
+        var uvs = new Vector2[n * 2];
+        var colors = new Color[n * 2];
+        var tris = new int[n * 6];
+        Color color = glow.color;
+        if (QualitySettings.activeColorSpace == ColorSpace.Linear) color = color.linear;
+        var center = new Vector2(0.5f, 0.5f);
+        for (int i = 0; i < n; i++)
+        {
+            uvs[i] = center + dirs[i] * (0.5f * glowInnerUV);
+            uvs[n + i] = center + dirs[i] * (0.5f * glowOuterUV);
+            colors[i] = colors[n + i] = color;
+            int j = (i + 1) % n;
+            tris[i * 6] = i; tris[i * 6 + 1] = n + j; tris[i * 6 + 2] = n + i;
+            tris[i * 6 + 3] = i; tris[i * 6 + 4] = j; tris[i * 6 + 5] = n + j;
+        }
+        UpdateGlow();
+        glowMesh.uv = uvs;
+        glowMesh.colors = colors;
+        glowMesh.triangles = tris;
+
+        halo.AddComponent<MeshFilter>().sharedMesh = glowMesh;
         var renderer = halo.AddComponent<MeshRenderer>();
         renderer.sharedMaterial = glow.sharedMaterial;
         renderer.sortingLayerID = body.sortingLayerID;
         renderer.sortingOrder = body.sortingOrder - 1;
         var block = new MaterialPropertyBlock();
         block.SetTexture("_MainTex", glow.sprite.texture);
-        block.SetColor("_Color", glow.color);
         renderer.SetPropertyBlock(block);
+    }
+
+    private void UpdateGlow()
+    {
+        if (glowMesh == null) return;
+        float width = baseRadius * glowWidth;
+        for (int i = 0; i < n; i++)
+        {
+            Vector3 edge = meshVertices[i + 1];
+            glowVertices[i] = edge;
+            glowVertices[n + i] = edge + (Vector3)(dirs[i] * width);
+        }
+        glowMesh.vertices = glowVertices;
+        glowMesh.RecalculateBounds();
     }
 
     private void OnDestroy()
     {
         if (mesh != null) Destroy(mesh);
+        if (glowMesh != null) Destroy(glowMesh);
     }
 }

@@ -27,7 +27,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.23828126, y: 0.23828126, z: 0.23828126}
+  m_LocalScale: {x: 0.23828126, y: 0.23828126, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6401298110853228131}
@@ -147,6 +147,10 @@ PrefabInstance:
       propertyPath: glow
       value: 
       objectReference: {fileID: 7570278434757846714}
+    - target: {fileID: 747223956477921301, guid: 5cfd0ea851e85ed49a0e23dafef6c03e, type: 3}
+      propertyPath: glowWidth
+      value: 0.8
+      objectReference: {fileID: 0}
     - target: {fileID: 2993955066093207527, guid: 5cfd0ea851e85ed49a0e23dafef6c03e, type: 3}
       propertyPath: m_Sprite
       value: 
