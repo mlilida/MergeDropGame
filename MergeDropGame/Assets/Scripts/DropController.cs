@@ -47,15 +47,32 @@ public class DropController : MonoBehaviour
         }
 
         if (cooldownLeft > 0f) cooldownLeft -= Time.deltaTime;
-        // 일시정지·재개 뒤에도 표시가 돌아오도록 매 프레임 쿨다운 기준으로 맞춘다
-        heldVisual.SetActive(cooldownLeft <= 0f);
-
         Vector3 screen = input.AimScreenPosition;
         screen.z = -cam.transform.position.z;
         MoveTo(cam.ScreenToWorldPoint(screen).x);
 
-        // 일시정지 버튼 등 UI 위를 누른 것은 드롭으로 치지 않는다
-        if (input.DropPressed && !IsPointerOverUI(screen)) DropAt(dropPoint.position.x);
+        // 화면 가장자리에서 보정된 실제 생성 좌표로 표시와 입력을 함께 판정한다.
+        bool ready = cooldownLeft <= 0f && HasDropSpace(dropPoint.position);
+        heldVisual.SetActive(ready);
+        if (ready && input.DropPressed && !IsPointerOverUI(screen)) DropCurrent();
+    }
+
+    private bool HasDropSpace(Vector2 position)
+    {
+        float radius = manager.Config.Get(currentTier).prefab.Radius;
+        // 두 콜라이더가 물리 접촉으로 판정되는 여유 거리까지 확보한다.
+        float margin = 2f * Physics2D.defaultContactOffset;
+        var pieces = manager.Pieces;
+        for (int i = 0; i < pieces.Count; i++)
+        {
+            var other = pieces[i];
+            if (other.IsMerging) continue;
+
+            float clearance = radius + other.Radius + margin;
+            if ((position - other.Rigidbody.position).sqrMagnitude <= clearance * clearance)
+                return false;
+        }
+        return true;
     }
 
     private readonly System.Collections.Generic.List<RaycastResult> hits = new();
@@ -68,12 +85,8 @@ public class DropController : MonoBehaviour
         return hits.Count > 0;
     }
 
-    /// <summary>x 위치(화면 안쪽으로 제한)에서 현재 슬라임을 떨어뜨린다.</summary>
-    private void DropAt(float x)
+    private void DropCurrent()
     {
-        if (!CanDrop || cooldownLeft > 0f) return;
-
-        MoveTo(x);
         manager.DropPiece(currentTier, dropPoint.position);
 
         currentTier = nextTier;
