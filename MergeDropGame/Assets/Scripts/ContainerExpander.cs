@@ -7,6 +7,7 @@ public class ContainerExpander : MonoBehaviour
     [SerializeField] private Rigidbody2D right;
     [SerializeField] private BoxCollider2D floor;
     [SerializeField] private BoxCollider2D lid;
+    [SerializeField] private SpriteRenderer floorArt;
     [SerializeField, Min(0f)] private float extraWidth = 3f;
     [SerializeField, Min(0.02f)] private float duration = 0.5f;
 
@@ -40,5 +41,6 @@ public class ContainerExpander : MonoBehaviour
         left.MovePosition(leftStart - shift);
         right.MovePosition(rightStart + shift);
         floor.size = new Vector2(floorWidth + width, floor.size.y);
+        floorArt.size = floor.size;
     }
 }

@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,9 +13,9 @@ public class GameOverView : MonoBehaviour
     [SerializeField] private GameManager manager;
     [SerializeField] private GoldManager gold;
     [SerializeField] private GameObject root;
-    [SerializeField] private Text scoreText;
-    [SerializeField] private Text earnedGoldText;
-    [SerializeField] private Text totalGoldText;
+    [SerializeField] private TextMeshProUGUI scoreText;
+    [SerializeField] private TextMeshProUGUI earnedGoldText;
+    [SerializeField] private TextMeshProUGUI totalGoldText;
     [SerializeField] private Button restartButton;
     [SerializeField] private Button titleButton;
 

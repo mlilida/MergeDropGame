@@ -22,8 +22,8 @@
 
 UI 컴포넌트:
 
-- `ScoreView` (`Canvas/ScoreText`): `ScoreChanged`를 받아 `Score: N` 텍스트를 갱신한다.
-- `GoldView` (`Canvas/GoldText`): `GoldManager.GoldChanged`를 받아 상단 `Gold: N` 텍스트를 갱신한다.
+- `ScoreView` (`Canvas/ScoreText`): `ScoreChanged`를 받아 `점수  N` 텍스트를 갱신한다.
+- `GoldView` (`Canvas/GoldText`): `GoldManager.GoldChanged`를 받아 상단 코인 옆 숫자 텍스트를 갱신한다.
 - `GameOverView` (`Canvas`): `StateChanged`를 받아 결과창(`GameOverPanel`: "GAME OVER", 이번 판 점수, 획득 골드, 보유 골드, "다시하기" 버튼)을 `GameOver`일 때만 켜고, `GameEnded`로 점수를, `GoldManager.Earned`로 골드를 채운다(골드 지급과 표시 순서가 구독 순서에 좌우되지 않도록 `GameEnded`가 아니라 `Earned`를 받는다). "다시하기"는 `Restart()`를 부른다. 꺼진 오브젝트에 붙이면 구독이 끊기므로 대상 바깥(항상 켜진 `Canvas`)에 붙인다.
 - `PauseView` (`Canvas`): `StateChanged`를 받아 일시정지 메뉴(`PauseMenu`)를 `Paused`일 때만 켜고, 상단 일시정지 버튼(`PauseButton`)을 `GameOver`에서 숨긴다. 일시정지 버튼은 `TogglePause()`, 메뉴의 "재개" 버튼은 `Resume()`, "다시하기" 버튼은 `Restart()`를 부른다.
 - 구독은 `OnEnable`/`OnDisable`에서 하고, `Start`에서 현재 값으로 한 번 갱신한다(스크립트 실행 순서와 무관하게 초기 표시가 맞도록).
@@ -190,11 +190,11 @@ Slime_T03 (루트)
 
 기획: [아트](game-design.md#아트).
 
-- 사용자 초안 → 이미지 생성 → `Assets/Art/` 아래(`Slimes/`, `Container/`, `Background/`, `UI/`)에 넣는다.
-- 스프라이트 임포트: Sprite (2D and UI), 같은 종류끼리 Pixels Per Unit을 맞춘다. 슬라임은 기준 반지름 1(지름 2유닛)에 맞춰 그리고, 런타임에 `Visual`을 반지름으로 스케일한다.
+- 원본 경로는 `Assets/Art/SlimeDrop_Art/PNG/` 아래의 `Slimes/`, `Container/`, `Background/`, `UI/`, `FX/`다.
+- 스프라이트 임포트: Sprite (2D and UI), 같은 종류끼리 Pixels Per Unit을 맞춘다. 슬라임은 512px, PPU 512, Full Rect로 지름 1유닛에 맞추고 런타임에 `Visual`을 지름만큼 확대한다.
 - 슬라임: 단계별 프리팹의 `Visual` `SpriteRenderer` 스프라이트만 바꾼다. 외형이 기준 반지름 원을 크게 벗어나면 콜라이더와 어긋나 보이므로 원 안에 맞춘다.
-- 컨테이너: 벽·바닥 오브젝트의 자식으로 스프라이트를 붙여 콜라이더와 함께 움직이게 한다(흔들기·확장 대응).
-- UI: legacy `Text`를 `TextMeshProUGUI`로 바꾸고, 한글이 들어간 폰트로 TMP 폰트 에셋을 만든다. 버튼·패널은 9-slice 스프라이트로 만든다.
+- 컨테이너: 각 벽과 바닥의 자식 스프라이트가 물리 이동을 따라간다. 확장 시 바닥 그림과 콜라이더의 폭을 함께 갱신한다. `PaperBackground`는 화면을 덮도록 종이 배경을 확대한다.
+- UI: 두 씬에서 `TextMeshProUGUI`와 주아체 정적 폰트 `Fonts/Jua SDF.asset`을 사용한다. 새 문구를 추가할 때는 글리프 포함 여부를 확인한다. 버튼·패널은 9-slice이며 아이템 버튼은 Sprite Swap으로 눌림 및 회색 비활성 상태를 표시한다. 가격은 `ItemConfig`에서 읽는다.
 
 ## 빌드 설정
 
@@ -250,7 +250,7 @@ Slime_T03 (루트)
 | 항목 | 현재 구현 | 목표 |
 | --- | --- | --- |
 | 단계 데이터 | `PieceConfig.Tier` = 프리팹, 점수, 드롭 가중치(`dropWeight`) | `PieceConfig.Tier` = 프리팹, 점수, 드롭 가중치 |
-| 외형 | 0~7단계는 `Circle` 스프라이트에 단색, 8~15단계는 코드로 그린 임시 스프라이트(`Assets/Art/Slimes/Slime_*.png`, 최종 아트는 M3 #44) | 단계별 슬라임 외형(무지개·미러볼 포함) |
+| 외형 | 0~15단계 전용 스프라이트와 10단계 이상 발광 마스크(#44). 몸체와 마스크가 변형 메시 공유 | 단계별 슬라임 외형(무지개·미러볼 포함) |
 | 드롭 확률 | `dropWeight` 가중치 (0~4단계 30, 25, 20, 15, 10) | `dropWeight` 가중치 |
 | 입력 | Input Actions 에셋 `MergeDropInput`(Aim, Drop, Pause)을 `InputReader`가 직접 참조(C# 클래스 생성 끔). Pause는 `GameManager`가 읽어 일시정지 토글. EventSystem은 `InputSystemUIInputModule`, `DropController`는 `IsPointerOverGameObject()`로 UI 위 클릭을 드롭에서 거름. | Input Actions 에셋 (Aim, Drop, Pause) |
 | 게임 상태 | `GameState`(Playing, Paused, GameOver)와 `StateChanged`·`ScoreChanged`·`GameEnded` 이벤트, UI는 `ScoreView`·`GameOverView`·`PauseView`가 구독. Esc·상단 일시정지 버튼으로 `Playing` ↔ `Paused` 전환(`timeScale` 0), 일시정지 메뉴("재개"·"다시하기") | Pause 액션·일시정지 메뉴로 `Playing` ↔ `Paused` 전환 |
@@ -262,7 +262,7 @@ Slime_T03 (루트)
 | 드롭 쿨다운 | 0.5초. 생성 위치가 겹치면 공간이 생길 때까지 드롭 제한(#72) | 0.2초 |
 | 컨테이너 | 윗면이 열린 역사다리꼴(위 9, 아래 6, 높이 6.5, 벽 두께 0.5, 기울기 약 13°). 벽·바닥은 Kinematic `Rigidbody2D`. 확장 후 위 12, 아래 9 | 윗면이 열린 역사다리꼴(위 9, 아래 6, 높이 6.5) |
 | 드롭 x 범위 | 화면 좌우 끝에서 반지름만큼 제한 (`DropController`가 카메라 영역 기준으로 계산) | 화면 좌우 끝에서 반지름만큼 제한 |
-| 화면 | 세로 9:16. 카메라 정사영 크기 15, 중심 (0, 5.5)(컨테이너가 화면 폭의 약 60%). `CanvasScaler` 기준 해상도 1080×1920, 폭 기준(Match 0). 점수 왼쪽 위, NEXT 오른쪽 위 | 세로 9:16, 아이템 버튼은 컨테이너 아래 여백 |
+| 화면 | 세로 9:16. 카메라 정사영 크기 15, 중심 (0, 5.5)(컨테이너가 화면 폭의 약 60%). `CanvasScaler` 기준 해상도 1080×1920, Expand 모드(세로 9:16, 가로 16:9·16:10에서 기준 영역 확보). 점수 왼쪽 위, NEXT 오른쪽 위 | 세로 9:16, 아이템 버튼은 컨테이너 아래 여백 |
 | 단계 수 | 0~15단계 (16단계). 11~15 공룡·마그마·얼음·태양·블랙홀 임시 외형, 반지름 1.72~3.02, 점수 2048~32768. 15단계끼리는 합쳐지지 않음 | 0~15단계 (16단계, 공룡~블랙홀 추가) |
 | 골드·아이템 | 판이 끝날 때(게임오버·다시하기) 점수의 10% 골드 지급, `PlayerPrefs` 저장, 상단·결과창 표시 (`GoldManager`). 흔들기 50골드. 입구를 막고 1초 동안 이동하며 드롭 차단. 확장 150골드, 판당 1회. 두 효과는 동시에 실행할 수 없음 | 판 점수의 10% 골드, 흔들기·컨테이너 확장 |
 | 게임오버 | 기준 반지름 원이 카메라 영역과 전혀 겹치지 않으면 즉시 (`GameManager.CheckOffscreen`, 상하좌우 모두) | 기준 반지름 원이 화면 밖으로 완전히 벗어나면 즉시 |
@@ -270,7 +270,7 @@ Slime_T03 (루트)
 | 화면 흐름 | `Title`(보유 골드·시작) → `Game`, 결과창·일시정지에서 타이틀 복귀 및 판당 한 번 골드 정산 | `Title` → `Game` 씬, 결과창·일시정지 메뉴에 "타이틀로" |
 | 최고 점수 | 없음 | `PlayerPrefs` 저장, 타이틀·결과창 표시, 갱신 시 "NEW!" |
 | 사운드 | 없음 | BGM·효과음, AudioMixer, 볼륨 슬라이더(타이틀·일시정지) |
-| 아트 | 원 스프라이트 단색, 컨테이너·배경은 기본 도형, UI는 legacy `Text` | 초안 기반 최종 아트, `TextMeshProUGUI` |
+| 아트 | 16단계 슬라임, 크래파스 벽·바닥과 스케치북 배경(#45), 타이틀·HUD·버튼·패널은 Jua SDF와 `TextMeshProUGUI`(#46) | 초안 기반 최종 아트, `TextMeshProUGUI` |
 | 머지 연출 | 없음 | 팝·파티클·점수 팝업 |
 | 카메라 흔들림 | 없음 | 10단계 이상 머지 때 흔들림 |
 | 빌드 | 없음 | Windows 로컬 빌드 |
