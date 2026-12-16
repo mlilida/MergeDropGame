@@ -250,7 +250,7 @@ Slime_T03 (루트)
 | 항목 | 현재 구현 | 목표 |
 | --- | --- | --- |
 | 단계 데이터 | `PieceConfig.Tier` = 프리팹, 점수, 드롭 가중치(`dropWeight`) | `PieceConfig.Tier` = 프리팹, 점수, 드롭 가중치 |
-| 외형 | 0~15단계 전용 스프라이트와 10단계 이상 발광(#44). 발광은 `SlimeDeform`이 몸체 윤곽에 붙인 링 메시(`BlobGlow`, 마스크 `FX/GlowMask`)로 그려 변형을 따라감. 폭 `glowWidth`(기준 반지름 대비 0.06, 0.14, 0.26, 0.42, 0.60, 0.80)와 세기(`Glow` 스프라이트 알파 0.50~1.00)는 단계 프리팹에서 단계마다 키움. NEXT·드롭 미리보기는 `Glow` 스프라이트 그대로 | 단계별 슬라임 외형(무지개·미러볼 포함) |
+| 외형 | 0~15단계 전용 스프라이트와 10단계 이상 발광(#44). 발광은 `SlimeDeform`이 몸체 윤곽에 붙인 링 메시(`BlobGlow`, 마스크 `FX/GlowMask`)로 그려 변형을 따라감. 링은 4겹 단면(윤곽에서 폭의 0·35·70·100% 위치, 세기 1·0.8·0.35·0)으로 윤곽 근처를 진하게 유지함. 폭 `glowWidth`(기준 반지름 대비 0.17, 0.26, 0.38, 0.53, 0.74, 1.00)와 세기(`Glow` 스프라이트 색·알파 0.80~1.00, 10단계는 노랑)는 단계 프리팹에서 단계마다 키움(#96). 맥동 없음. NEXT·드롭 미리보기는 `Glow` 스프라이트 그대로 | 단계별 슬라임 외형(무지개·미러볼 포함) |
 | 드롭 확률 | `dropWeight` 가중치 (0~4단계 30, 25, 20, 15, 10) | `dropWeight` 가중치 |
 | 입력 | Input Actions 에셋 `MergeDropInput`(Aim, Drop, Pause)을 `InputReader`가 직접 참조(C# 클래스 생성 끔). Pause는 `GameManager`가 읽어 일시정지 토글. EventSystem은 `InputSystemUIInputModule`, `DropController`는 `IsPointerOverGameObject()`로 UI 위 클릭을 드롭에서 거름. | Input Actions 에셋 (Aim, Drop, Pause) |
 | 게임 상태 | `GameState`(Playing, Paused, GameOver)와 `StateChanged`·`ScoreChanged`·`GameEnded` 이벤트, UI는 `ScoreView`·`GameOverView`·`PauseView`가 구독. Esc·상단 일시정지 버튼으로 `Playing` ↔ `Paused` 전환(`timeScale` 0), 일시정지 메뉴("재개"·"다시하기") | Pause 액션·일시정지 메뉴로 `Playing` ↔ `Paused` 전환 |
