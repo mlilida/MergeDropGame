@@ -22,6 +22,8 @@ public class GameManager : MonoBehaviour
 
     private readonly List<Piece> pieces = new();
 
+    public SlimeJournal Journal { get; private set; }
+    public event Action<int> Discovered;
     public Piece LastDropped { get; private set; }
     /// <summary>가장 최근 머지로 생긴 슬라임. Merged 구독자가 새 슬라임을 찾을 때 쓴다.</summary>
     public Piece LastMerged { get; private set; }
@@ -50,6 +52,7 @@ public class GameManager : MonoBehaviour
 
     private void Awake()
     {
+        Journal = SlimeJournal.Current;
         screenCenter = cam.transform.position;
     }
 
@@ -78,6 +81,7 @@ public class GameManager : MonoBehaviour
     {
         // 연출이 timeScale을 쓰는 동안 일시정지가 끼어들면 재개할 때 연출 중에 물리가 다시 돈다
         if (Showcasing) return;
+        if (State == GameState.Guide) { CloseGuide(); return; }
         if (State == GameState.Playing) Pause();
         else if (State == GameState.Paused) Resume();
     }
@@ -88,6 +92,21 @@ public class GameManager : MonoBehaviour
         if (State != GameState.Playing) return;
         Time.timeScale = 0f;
         SetState(GameState.Paused);
+    }
+
+    public bool BeginGuide()
+    {
+        if (State != GameState.Playing || Showcasing) return false;
+        Time.timeScale = 0f;
+        SetState(GameState.Guide);
+        return true;
+    }
+
+    public void CloseGuide()
+    {
+        if (State != GameState.Guide) return;
+        Time.timeScale = 1f;
+        SetState(GameState.Playing);
     }
 
     public void Resume()
@@ -140,6 +159,7 @@ public class GameManager : MonoBehaviour
 
         SetScore(Score + config.Get(newTier).score);
         Merged?.Invoke(newTier, mid);
+        if (Journal.Register(newTier)) Discovered?.Invoke(newTier);
     }
 
     private void RemovePiece(Piece piece)

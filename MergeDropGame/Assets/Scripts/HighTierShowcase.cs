@@ -5,7 +5,7 @@ using UnityEngine.Serialization;
 
 /// <summary>
 /// 높은 단계가 머지로 만들어지면 게임을 잠깐 멈추고 화면을 어둡게 한 뒤, 화면 중앙에 새 슬라임을 크게 보여 준다.
-/// 같은 단계는 한 판에 처음 한 번만 보여 주고, 슬라임 위에 "새 슬라임!" 문구를 함께 띄운다.
+/// 같은 단계는 도감에 처음 등록될 때만 보여 주고, 슬라임 위에 "새 슬라임!" 문구를 함께 띄운다.
 /// 연쇄로 여러 개가 생기면 생긴 순서대로 하나씩 보여 준다. 일정 시간이 지나거나 화면을 누르면 다음으로 넘어간다.
 /// timeScale 0으로 물리·드롭을 멈추고, 연출 자체는 unscaledDeltaTime으로 진행한다.
 /// </summary>
@@ -21,7 +21,7 @@ public class HighTierShowcase : MonoBehaviour
     [SerializeField] private Sprite banner;
 
     [Header("조건")]
-    [Tooltip("이 단계 이상이 만들어질 때 연출한다 (5 = 미러볼). 같은 단계는 한 판에 한 번만")]
+    [Tooltip("이 단계부터 별빛과 광선을 추가한다 (5 = 미러볼)")]
     [SerializeField, Min(0)] private int minTier = 5;
 
     [Header("시간 (초, 일시정지와 무관한 실제 시간)")]
@@ -67,8 +67,7 @@ public class HighTierShowcase : MonoBehaviour
     private float shownScale;
     private SpriteRenderer bannerRenderer;
     private float bannerScale;
-    // 이번 판에 이미 보여 준 단계. 씬을 다시 불러오면(다시하기) 새 컴포넌트라 비어 있다
-    private readonly HashSet<int> seen = new();
+    private DiscoveryBurst burst;
 
     private void Awake()
     {
@@ -81,18 +80,17 @@ public class HighTierShowcase : MonoBehaviour
 
     private void OnEnable()
     {
-        if (game != null) game.Merged += OnMerged;
+        if (game != null) game.Discovered += OnDiscovered;
     }
 
     private void OnDisable()
     {
-        if (game != null) game.Merged -= OnMerged;
+        if (game != null) game.Discovered -= OnDiscovered;
     }
 
-    private void OnMerged(int tier, Vector2 position)
+    private void OnDiscovered(int tier)
     {
-        if (tier < minTier || game.State != GameState.Playing) return;
-        if (!seen.Add(tier)) return;
+        if (game.State != GameState.Playing) return;
         queue.Enqueue(tier);
         if (phase != Phase.Idle) return;
 
@@ -117,6 +115,7 @@ public class HighTierShowcase : MonoBehaviour
         if (phase == Phase.FadeOut) dim = Mathf.MoveTowards(dim, 0f, dimAlpha * dt / dimFadeOut);
         else if (phase != Phase.Freeze) dim = Mathf.MoveTowards(dim, dimAlpha, dimAlpha * dt / dimFadeIn);
         SetDim(dim);
+        burst?.Tick(dt, phase == Phase.Disappear ? 1f - Mathf.Clamp01(timer / disappearTime) : 1f);
 
         switch (phase)
         {
@@ -139,6 +138,7 @@ public class HighTierShowcase : MonoBehaviour
                 float t = Mathf.Clamp01(timer / disappearTime);
                 SetShownScale(1f - t * t);
                 if (t < 1f) break;
+                burst?.Hide();
                 Destroy(shown.gameObject);
                 if (bannerRenderer != null) bannerRenderer.enabled = false;
                 shown = null;
@@ -178,6 +178,11 @@ public class HighTierShowcase : MonoBehaviour
             bannerRenderer.transform.position = center + Vector3.up * (showDiameter * 0.5f + bannerGap + halfHeight);
             bannerRenderer.enabled = true;
         }
+        if (tier >= minTier)
+        {
+            burst ??= new DiscoveryBurst(transform, spriteMaterial, sortingOrder + 1, showDiameter);
+            burst.Play(ScreenCenter());
+        }
         SetShownScale(0f);
         Enter(Phase.Appear);
         Shown?.Invoke(tier);
@@ -195,6 +200,7 @@ public class HighTierShowcase : MonoBehaviour
 
     private void OnDestroy()
     {
+        burst?.Dispose();
         if (dimRenderer != null && dimRenderer.sprite != null)
         {
             Destroy(dimRenderer.sprite.texture);
