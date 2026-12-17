@@ -2491,6 +2491,7 @@ GameObject:
   - component: {fileID: 553007289}
   - component: {fileID: 553007290}
   - component: {fileID: 553007291}
+  - component: {fileID: 553007292}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -2947,6 +2948,37 @@ MonoBehaviour:
   popupDuration: 0.6
   popupRise: 0.5
   popupSortingOrder: 10
+--- !u!114 &553007292
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 553007284}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e124e3e7e17fb04bacd78f502c54cf3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HighTierShowcase
+  game: {fileID: 553007286}
+  input: {fileID: 553007288}
+  cam: {fileID: 519420031}
+  spriteMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  banner: {fileID: 21300000, guid: fa88d40f95e2a3f4c889e45956d2dc98, type: 3}
+  minTier: 5
+  freezeTime: 0.12
+  dimFadeIn: 0.2
+  appearTime: 0.35
+  showTime: 1.2
+  skipDelay: 0.2
+  disappearTime: 0.15
+  dimFadeOut: 0.2
+  dimAlpha: 0.5
+  showDiameter: 7
+  overshoot: 1.6
+  bannerWidth: 7.5
+  bannerGap: 0.4
+  sortingOrder: 100
 --- !u!1 &597608245
 GameObject:
   m_ObjectHideFlags: 0

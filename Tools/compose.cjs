@@ -122,3 +122,9 @@ effect('Shake',.64,.34,s=>{
         s.bubble(.018+i*.1,i%2?230:350,i%2?330:185,.086,.43);
     }
 });
+// High-tier showcase: a soft low thump, a rising wood arpeggio, then a held bright chord.
+effect('Showcase',1.05,.42,s=>{
+    s.bubble(0,190,70,.3,1);
+    [60,64,67,72,76].forEach((key,i)=>s.note(.05+.065*i,key,.5,.7));
+    [72,76,79,84].forEach(key=>s.note(.38,key,.66,.42,0,'pad'));
+});

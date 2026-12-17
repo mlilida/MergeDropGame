@@ -67,3 +67,4 @@ MonoBehaviour:
   expand: {fileID: 8300000, guid: a37c82dc3fba101429c2a80f7c5a1e77, type: 3}
   gameOver: {fileID: 8300000, guid: b07dbc6f15968af47a33979222d9225c, type: 3}
   record: {fileID: 8300000, guid: d1bbc591e2e2a8b43a51ef6ea29ba40e, type: 3}
+  showcase: {fileID: 8300000, guid: 724a3d12d7e4cb843a9d5222178e2fb8, type: 3}
