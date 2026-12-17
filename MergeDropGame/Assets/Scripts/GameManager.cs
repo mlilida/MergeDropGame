@@ -25,6 +25,8 @@ public class GameManager : MonoBehaviour
     public Piece LastDropped { get; private set; }
     /// <summary>가장 최근 머지로 생긴 슬라임. Merged 구독자가 새 슬라임을 찾을 때 쓴다.</summary>
     public Piece LastMerged { get; private set; }
+    /// <summary>이번 판에서 머지로 만든 최고 단계. 아직 없으면 -1. 드롭 확률 단계를 정한다.</summary>
+    public int HighestMerged { get; private set; } = -1;
     public PieceConfig Config => config;
     public int Score { get; private set; }
     public GameState State { get; private set; } = GameState.Playing;
@@ -134,6 +136,7 @@ public class GameManager : MonoBehaviour
         var merged = SpawnPiece(newTier, mid, vel);
         if (LastDropped == a || LastDropped == b) LastDropped = merged;
         LastMerged = merged;
+        if (newTier > HighestMerged) HighestMerged = newTier;
 
         SetScore(Score + config.Get(newTier).score);
         Merged?.Invoke(newTier, mid);

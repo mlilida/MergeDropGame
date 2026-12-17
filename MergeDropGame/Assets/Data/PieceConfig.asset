@@ -15,34 +15,34 @@ MonoBehaviour:
   tiers:
   - prefab: {fileID: 5656885920490946010, guid: 8f33de98111871b49b7a3340a53adb63, type: 3}
     score: 32
-    dropWeight: 45
   - prefab: {fileID: 3655291303530907841, guid: 1697b011cbd942c4995b7ebc14468157, type: 3}
     score: 64
-    dropWeight: 35
   - prefab: {fileID: 9113910993410342196, guid: ae5d2b70e4cee0e49b710050f3f01c52, type: 3}
     score: 128
-    dropWeight: 20
   - prefab: {fileID: 5402774257879270953, guid: 54d4d99b9e862ac45981bedf0ffdd348, type: 3}
     score: 256
-    dropWeight: 0
   - prefab: {fileID: 1068093107269706245, guid: 3cec496e1e54c104caa3942b20db92b7, type: 3}
     score: 512
-    dropWeight: 0
   - prefab: {fileID: 4471431814034449692, guid: 56f719110614ed644a9aefae71ae8c80, type: 3}
     score: 1024
-    dropWeight: 0
   - prefab: {fileID: 3445128611038563576, guid: 3c5f86515c273cf40a2bdf41052fd20c, type: 3}
     score: 2048
-    dropWeight: 0
   - prefab: {fileID: 8517991458713384161, guid: 43bed722ec90d9741b5fc6fefa057acb, type: 3}
     score: 4096
-    dropWeight: 0
   - prefab: {fileID: 3167097444579389666, guid: efedb6e38a6c85e4fa15d47ad2f24c70, type: 3}
     score: 8192
-    dropWeight: 0
   - prefab: {fileID: 7913885884215776766, guid: 2daea36da8c415d4b91ae12d13bc30f4, type: 3}
     score: 16384
-    dropWeight: 0
   - prefab: {fileID: 223053081443132838, guid: fd7921df9389d384aa134890776794ed, type: 3}
     score: 32768
-    dropWeight: 0
+  dropStages:
+  - unlockTier: 0
+    weights: 280000001e0000001e000000
+  - unlockTier: 4
+    weights: 230000001e000000190000000a000000
+  - unlockTier: 6
+    weights: 1e00000019000000140000000f0000000a000000
+  - unlockTier: 8
+    weights: 1900000019000000140000000f0000000a00000005000000
+  - unlockTier: 10
+    weights: 1400000014000000140000000f0000000c0000000800000005000000
