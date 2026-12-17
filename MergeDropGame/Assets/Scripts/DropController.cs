@@ -34,8 +34,8 @@ public class DropController : MonoBehaviour
         // 씬 갱신 중 직렬화된 참조가 누락되면 시작할 때 한 번만 찾는다.
         if (shaker == null) shaker = FindFirstObjectByType<ContainerShaker>();
 
-        currentTier = manager.Config.RandomDropTier();
-        nextTier = manager.Config.RandomDropTier();
+        currentTier = manager.Config.RandomDropTier(manager.HighestMerged);
+        nextTier = manager.Config.RandomDropTier(manager.HighestMerged);
         cooldownLeft = 0f;
         RefreshVisuals();
         MoveTo(0f);
@@ -93,7 +93,7 @@ public class DropController : MonoBehaviour
         manager.DropPiece(currentTier, dropPoint.position);
 
         currentTier = nextTier;
-        nextTier = manager.Config.RandomDropTier();
+        nextTier = manager.Config.RandomDropTier(manager.HighestMerged);
         cooldownLeft = dropCooldown;
         RefreshVisuals();
         heldVisual.SetActive(false);

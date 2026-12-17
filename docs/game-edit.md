@@ -117,16 +117,15 @@ Slime_T03 (루트)
 
 ### 단계 데이터 (`PieceConfig`)
 
-`PieceConfig.Tier`는 다음만 가진다.
+`PieceConfig.Tier`는 다음만 가진다. 드롭 확률은 단계와 따로 `PieceConfig.dropStages`(해금 단계 `unlockTier`, 0단계부터의 가중치 `weights`)에 둔다(#111).
 
 | 필드 | 의미 |
 | --- | --- |
 | `prefab` | 이 단계의 슬라임 프리팹 (`Piece` 컴포넌트 필수) |
 | `score` | 이 단계가 머지로 만들어질 때 얻는 점수 |
-| `dropWeight` | 드롭 후보 가중치 (0이면 드롭 안 됨) |
 
 - 반지름·색은 `PieceConfig`에서 빠지고 프리팹이 가진다. 드롭 x 범위 제한에 쓰는 반지름은 프리팹 `Piece`의 기준 반지름에서 읽는다(`Piece.Radius`).
-- `dropTierCount`는 `dropWeight`로 대체한다.
+- `dropTierCount`는 `dropWeight`(단계별 가중치, #12)를 거쳐 `dropStages`(해금 단계별 가중치, #111)로 대체했다.
 
 ### 생성 흐름
 
@@ -251,7 +250,7 @@ Slime_T03 (루트)
 | 단계별 반지름·외형 | 각 슬라임 프리팹 | [슬라임 단계](game-design.md#슬라임-단계) 표 | `Piece` 기준 반지름, 다각형 콜라이더, Visual 자식 |
 | 무게 눌림 | `SlimeDeform` (베이스 프리팹) | 최대 0.3, 무게 1배당 0.12, 눌림 0.3초, 복원 0.3초, 접점 집중도 4 | 받는 힘만큼 찌그러지는 정도와 속도 |
 | 착지 눌림 | `SlimeDeform` (베이스 프리팹) | 속도 1m/s당 무게 +0.3배, 1m/s 미만 무시, 최대 0.45, 복원 0.2초 | 떨어질 때 한 번 팍 찌그러지는 정도 |
-| `dropWeight` | `PieceConfig` | 0~4단계만 0보다 큼 | 드롭 후보 가중치 |
+| `dropStages` | `PieceConfig` | 시작 40·30·30, 4단계 머지 35·30·25·10, 6단계 머지 30·25·20·15·10, 8단계 머지 25·25·20·15·10·5, 10단계 머지 20·20·20·15·12·8·5 | 드롭 확률 단계 |
 | `dropCooldown` | `DropController` | 0.2초 | 드롭 간격 |
 | 컨테이너 치수 | 씬 | [컨테이너 치수](game-design.md#컨테이너-치수-임시값) 표 | 역사다리꼴 크기 |
 | 골드 비율 | `GoldManager` | 0.1 | 판 점수 → 골드 |
@@ -275,9 +274,9 @@ Slime_T03 (루트)
 
 | 항목 | 현재 구현 | 목표 |
 | --- | --- | --- |
-| 단계 데이터 | `PieceConfig.Tier` = 프리팹, 점수, 드롭 가중치(`dropWeight`) | `PieceConfig.Tier` = 프리팹, 점수, 드롭 가중치 |
+| 단계 데이터 | `PieceConfig.Tier` = 프리팹, 점수. 드롭 확률은 `PieceConfig.dropStages` | `PieceConfig.Tier` = 프리팹, 점수 |
 | 외형 | 0~10단계 전용 스프라이트와 5단계(미러볼) 이상 발광(#44). 발광은 `SlimeDeform`이 몸체 윤곽에 붙인 링 메시(`BlobGlow`, 마스크 `FX/GlowMask`)로 그려 변형을 따라감. 링은 4겹 단면(윤곽에서 폭의 0·35·70·100% 위치, 세기 1·0.8·0.35·0)으로 윤곽 근처를 진하게 유지함. 폭 `glowWidth`(기준 반지름 대비 0.17, 0.26, 0.38, 0.53, 0.74, 1.00)와 세기(`Glow` 스프라이트 색·알파 0.80~1.00, 10단계는 노랑)는 단계 프리팹에서 단계마다 키움(#96). 맥동 없음. NEXT·드롭 미리보기는 `Glow` 스프라이트 그대로 | 단계별 슬라임 외형(무지개·미러볼 포함) |
-| 드롭 확률 | `dropWeight` 가중치 (0~4단계 파랑·보라·흰색·검은색·무지개 30, 25, 20, 15, 10) | `dropWeight` 가중치 |
+| 드롭 확률 | `dropStages` 단계별 가중치. `GameManager.HighestMerged`(그 판에서 머지로 만든 최고 단계)가 `unlockTier` 이상인 마지막 단계를 `DropController`가 다음 슬라임을 뽑을 때 적용(#111). 시작 0~2단계 40·30·30 → 4단계 머지 0~3단계 35·30·25·10 → 6단계 머지 0~4단계 30·25·20·15·10 → 8단계 머지 0~5단계 25·25·20·15·10·5 → 10단계 머지 0~6단계 20·20·20·15·12·8·5 | 판 진행에 따라 드롭 후보 해금 |
 | 입력 | Input Actions 에셋 `MergeDropInput`(Aim, Drop, Pause)을 `InputReader`가 직접 참조(C# 클래스 생성 끔). Pause는 `GameManager`가 읽어 일시정지 토글. EventSystem은 `InputSystemUIInputModule`, `DropController`는 `IsPointerOverGameObject()`로 UI 위 클릭을 드롭에서 거름. | Input Actions 에셋 (Aim, Drop, Pause) |
 | 게임 상태 | `GameState`(Playing, Paused, GameOver)와 `StateChanged`·`ScoreChanged`·`GameEnded` 이벤트, UI는 `ScoreView`·`GameOverView`·`PauseView`가 구독. Esc·상단 일시정지 버튼으로 `Playing` ↔ `Paused` 전환(`timeScale` 0), 일시정지 메뉴("재개"·"다시하기") | Pause 액션·일시정지 메뉴로 `Playing` ↔ `Paused` 전환 |
 | 재시작 | 일시정지 메뉴·결과창(점수 표시)의 "다시하기" 버튼으로만, 씬 다시 로드. 결과창의 최고 점수 표시는 #41에서 추가 | 일시정지 메뉴·결과창의 "다시하기" 버튼으로만 |
