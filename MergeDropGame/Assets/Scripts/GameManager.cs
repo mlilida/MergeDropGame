@@ -23,6 +23,8 @@ public class GameManager : MonoBehaviour
     private readonly List<Piece> pieces = new();
 
     public Piece LastDropped { get; private set; }
+    /// <summary>가장 최근 머지로 생긴 슬라임. Merged 구독자가 새 슬라임을 찾을 때 쓴다.</summary>
+    public Piece LastMerged { get; private set; }
     public PieceConfig Config => config;
     public int Score { get; private set; }
     public GameState State { get; private set; } = GameState.Playing;
@@ -127,6 +129,7 @@ public class GameManager : MonoBehaviour
         RemovePiece(b);
         var merged = SpawnPiece(newTier, mid, vel);
         if (LastDropped == a || LastDropped == b) LastDropped = merged;
+        LastMerged = merged;
 
         SetScore(Score + config.Get(newTier).score);
         Merged?.Invoke(newTier, mid);
