@@ -6,17 +6,18 @@
 
 `GameManager`는 판 규칙(생성·머지·점수·게임오버 판정·일시정지·재시작)만 맡고 UI를 직접 갱신하지 않는다. 상태·점수 변화는 C# 이벤트로 알리고, UI와 이후 기능(일시정지·결과창·골드·아이템)은 이 이벤트를 구독해 붙인다.
 
-- 상태: `GameState { Playing, Paused, GameOver }`. `GameManager.State`로 읽는다. 시작 시 `Playing`, 화면 밖 판정에 걸리면 `GameOver`. `Pause` 액션(Esc)과 상단 일시정지 버튼이 `TogglePause()`를 불러 `Playing` ↔ `Paused`를 오간다. 일시정지는 `Time.timeScale = 0`으로 물리를 멈추고, 재개·재시작·씬 파괴(`OnDestroy`) 때 1로 되돌린다. `GameOver`에서는 일시정지하지 않는다.
+- 상태: `GameState { Playing, Paused, GameOver, Guide }`. `GameManager.State`로 읽는다. 시작 시 `Playing`, 화면 밖 판정에 걸리면 `GameOver`. `Pause` 액션(Esc)과 상단 일시정지 버튼이 `TogglePause()`를 불러 `Playing` ↔ `Paused`를 오간다. 게임 방법·도감 창은 `BeginGuide()`로 `Guide`(`timeScale` 0)에 들어가고 `CloseGuide()`로 돌아온다. `Guide`에서 Esc(`TogglePause`)는 창을 닫는다. 고단계 연출 중(`Showcasing`)에는 일시정지·안내 창을 열 수 없다. 일시정지는 `Time.timeScale = 0`으로 물리를 멈추고, 재개·재시작·씬 파괴(`OnDestroy`) 때 1로 되돌린다. `GameOver`에서는 일시정지하지 않는다.
 - 판정·입력은 `State == Playing`일 때만 동작한다(경계선 판정, 머지, `DropController`의 조준·드롭). 따라서 `Paused`가 붙으면 별도 처리 없이 드롭·머지가 멈춘다.
 - 재시작은 지금처럼 씬을 다시 로드한다. 모든 구독도 씬과 함께 새로 만들어지므로 해제 누락 걱정이 없다.
 
 | 이벤트 | 인자 | 발생 시점 | 현재 구독자 |
 | --- | --- | --- | --- |
-| `StateChanged` | 새 `GameState` | 상태가 실제로 바뀔 때 (같은 상태로의 전환은 무시) | `GameOverView`, `PauseView` |
-| `ScoreChanged` | 현재 점수 | 시작 시(0), 머지로 점수가 오를 때 | `ScoreView` |
-| `GameEnded` | 최종 점수 | 판이 끝날 때 한 번: 게임오버(`StateChanged` 직후), 또는 게임오버 전 "다시하기"(씬 로드 직전) | `GameOverView`, `GoldManager`(이번 판 획득 골드 합계 알림) (최고 점수 #41에서도 사용) |
-| `Merged` | 새 단계, 생성 위치 | 머지로 새 슬라임이 생성될 때 | `GameAudio` (#43) |
-| `Dropped` | 단계, 드롭 위치 | 플레이어가 슬라임을 드롭할 때 (`DropPiece`) | `GameAudio` (#43) |
+| `StateChanged` | 새 `GameState` | 상태가 실제로 바뀔 때 (같은 상태로의 전환은 무시) | `GameOverView`, `PauseView`, `ItemShop`, `GameGuide` |
+| `ScoreChanged` | 현재 점수 | 시작 시(0), 머지로 점수가 오를 때 | `ScoreView`, `GoldManager` |
+| `GameEnded` | 최종 점수 | 판이 끝날 때 한 번: 게임오버(`StateChanged` 직후), 또는 게임오버 전 "다시하기"·"타이틀로"(씬 전환 직전) | `GameOverView`, `GoldManager`(이번 판 획득 골드 합계 알림), `GameAudio`(최고 점수 갱신·결과음) |
+| `Merged` | 새 단계, 생성 위치 | 머지로 새 슬라임이 생성될 때 | `MergeEffects`, `CameraShake`, `GameAudio` |
+| `Dropped` | 단계, 드롭 위치 | 플레이어가 슬라임을 드롭할 때 (`DropPiece`) | `GameAudio` |
+| `Discovered` | 단계 | 머지로 만든 단계가 도감(`SlimeJournal`)에 처음 등록될 때 | `HighTierShowcase` |
 
 - "다시하기"·"타이틀로"로 판을 끝낼 때도 씬을 로드하기 전에 `GameEnded`를 한 번 발생시킨다. 결과 골드 표시·최고 점수가 판이 끝나는 경로마다 따로 처리하지 않고 이 이벤트 하나로 처리되게 하기 위해서다(#23, #40). `GameManager.LeaveRound()`는 이미 게임오버였으면 다시 보내지 않는다.
 
@@ -24,8 +25,9 @@ UI 컴포넌트:
 
 - `ScoreView` (`Canvas/ScoreText`): `ScoreChanged`를 받아 `점수  N` 텍스트를 갱신한다.
 - `GoldView` (`Canvas/GoldText`): `GoldManager.GoldChanged`를 받아 상단 코인 옆 숫자 텍스트를 갱신한다.
-- `GameOverView` (`Canvas`): `StateChanged`를 받아 결과창(`GameOverPanel`: "GAME OVER", 이번 판 점수, 획득 골드, 보유 골드, "다시하기" 버튼)을 `GameOver`일 때만 켜고, `GameEnded`로 점수를, `GoldManager.Earned`로 이번 판 획득 골드 합계와 보유 골드를 채운다(골드는 플레이 중 이미 지급됐으므로 보유 골드는 카운트업 없이 최종값을 보여 준다). "다시하기"는 `Restart()`를 부른다. 꺼진 오브젝트에 붙이면 구독이 끊기므로 대상 바깥(항상 켜진 `Canvas`)에 붙인다.
-- `PauseView` (`Canvas`): `StateChanged`를 받아 일시정지 메뉴(`PauseMenu`)를 `Paused`일 때만 켜고, 상단 일시정지 버튼(`PauseButton`)을 `GameOver`에서 숨긴다. 일시정지 버튼은 `TogglePause()`, 메뉴의 "재개" 버튼은 `Resume()`, "다시하기" 버튼은 `Restart()`를 부른다.
+- `GameOverView` (`Canvas`): `StateChanged`를 받아 결과창(`GameOverPanel`: "GAME OVER", 이번 판 점수, 획득 골드, 보유 골드, "다시하기"·"타이틀로" 버튼)을 `GameOver`일 때만 켜고, `GameEnded`로 점수를, `GoldManager.Earned`로 이번 판 획득 골드 합계와 보유 골드를 받는다. 켜질 때 `Reveal` 코루틴(약 0.95초, `unscaledDeltaTime`)으로 배경을 어둡게 하고 패널을 아래에서 튀어 오르게(back-out) 키우며, 버튼을 차례로 키우고 점수·획득 골드를 0부터 올린다. 0.75초 전에는 버튼을 막는다. 같은 때 `ResultSlimes`가 그 판의 슬라임 외형(최대 9개, 모자라면 0~3단계)을 캔버스 좌표의 자체 원 충돌(1/120초 고정 스텝)로 떨어뜨려 쌓는다. 기절 표정은 머티리얼 복제본의 `_KnockedOut` = 1로 그리고, 복제본은 `OnDestroy`에서 지운다. "다시하기"는 `Restart()`, "타이틀로"는 `ReturnToTitle()`을 부른다. 꺼진 오브젝트에 붙이면 구독이 끊기므로 대상 바깥(항상 켜진 `Canvas`)에 붙인다.
+- `PauseView` (`Canvas`): `StateChanged`를 받아 일시정지 메뉴(`PauseMenu`)를 `Paused`일 때만 켜고, 상단 일시정지 버튼(`PauseButton`)을 `GameOver`에서 숨긴다. 일시정지 버튼은 `TogglePause()`, 메뉴의 "재개" 버튼은 `Resume()`, "다시하기" 버튼은 `Restart()`, "타이틀로" 버튼은 `ReturnToTitle()`을 부른다.
+- `GameGuide` (`Canvas`, 실행 순서 100): 게임 방법 창과 슬라임 도감 창을 런타임에 코드로 만든다(둥근 모서리 스프라이트와 `Jua.ttf` 기반 TMP 폰트도 런타임 생성, `OnDestroy`에서 정리). `HelpButton`(?)은 게임 방법, `JournalBar`(아이콘 줄)는 도감을 연다. 둘 다 `BeginGuide()`가 성공할 때만 열리고, 확인·닫기는 `CloseGuide()`를 부른다. 실행 후 첫 플레이(`SlimeJournal.HelpRead` false)면 시작할 때 게임 방법을 연다. 도감은 `SlimeJournal.Changed`마다 다시 만들고, 발견한 단계 + 미발견 한 칸("?")을 3열 카드로, 아이콘 줄은 같은 개수만큼 너비를 맞춘다. 첫 신규 등록 뒤 플레이로 돌아오면 아이콘 줄 위에 사용법 말풍선을 4초 띄운다. 두 버튼은 `Playing`에서만 보인다.
 - 구독은 `OnEnable`/`OnDisable`에서 하고, `Start`에서 현재 값으로 한 번 갱신한다(스크립트 실행 순서와 무관하게 초기 표시가 맞도록).
 
 ## 화면 흐름 (씬 구성)
@@ -34,9 +36,12 @@ UI 컴포넌트:
 
 - 씬 두 개: `Title`(타이틀)과 `Game`(플레이). 빌드 씬 목록은 `Title`(0) → `Game`(1).
 - 일시정지 메뉴와 결과창은 `Game` 씬 안의 UI 패널이다(씬을 나누지 않는다).
-- 전환은 `SceneManager.LoadScene`으로 바로 한다. 시작·다시하기 → `Game`, 타이틀로 → `Title`. 씬 이름은 문자열을 흩어 두지 않고 상수 한 곳(`SceneNames`)에 모은다.
-- 일시정지 중에 씬을 떠나면 `Time.timeScale`을 1로 되돌린 뒤 로드한다(일시정지가 `timeScale`을 쓰는 경우).
-- 타이틀 화면은 `TitleView` 하나가 시작 버튼·최고 점수·보유 골드 표시를 맡는다. 값은 정적 접근으로 직접 읽는다(`GameManager`가 없는 씬이므로).
+- 전환은 `SceneTransition.Load(씬 이름, PieceConfig)`로 한다(#124). 시작·다시하기 → `Game`, 타이틀로 → `Title`. 씬 이름은 문자열을 흩어 두지 않고 상수 한 곳(`SceneNames`)에 모은다.
+  - `DontDestroyOnLoad` 오버레이 캔버스(정렬 순서 `short.MaxValue`)에 `Graphic`을 상속한 `SceneTransition`을 전체 화면 크기로 만든다. 머티리얼은 0단계 슬라임 Visual의 머티리얼(`SlimeSurface`)을 그대로 써서 기본 파랑 슬라임 얼굴로 그린다.
+  - `OnPopulateMesh`가 48줄 가로 띠 메시를 만든다. 진행도 0→1(0.52초) 동안 위에서 내려오며 커져 네 모서리를 덮고, 덮인 동안 `LoadSceneAsync`가 끝나고 최소 0.3초가 지나면 1→2(0.40초) 동안 아래로 빠진 뒤 스스로 파괴된다. 얼굴이 있는 가운데는 비율을 유지하고 위·아래 끝만 늘린다(셰이더 `_FaceUVScale`). 시간은 `unscaledDeltaTime`(프레임당 최대 0.05초)으로 센다.
+  - 전환 중(`SceneTransition.Active`)에는 전체 Rect가 포인터를 막고, `GameManager`(일시정지·화면 밖 판정·`LeaveRound`), `DropController`(드롭), `TitleView`(시작·종료)도 입력을 무시한다. 시작할 때 선택된 UI를 해제한다.
+- 일시정지 중에 씬을 떠나도 `GameManager.OnDestroy`가 `Time.timeScale`을 1로 되돌린다.
+- 타이틀 화면은 `TitleView` 하나가 시작 버튼·종료 버튼과 확인창(#125)·보유 골드 표시를 맡는다. 보유 골드는 정적 `GoldManager.Held`로 읽는다(`GameManager`가 없는 씬이므로). 종료 버튼은 확인창(`QuitDialog`)을 열고 "취소"를 선택해 두며, "취소"·Esc로 닫는다. "종료"는 볼륨을 저장한 뒤 `Application.Quit()`(에디터에서는 플레이 중지)를 부른다. 최고 점수는 표시하지 않는다.
 
 ## 입력 처리 (Input System)
 
@@ -54,7 +59,7 @@ UI 컴포넌트:
 - 읽는 방식: `Aim`은 매 프레임 `ReadValue<Vector2>()`, `Drop`·`Pause`는 `WasPressedThisFrame()`으로 폴링한다. 기존 `Update` 흐름(쿨다운·게임오버 확인 후 드롭)을 그대로 유지할 수 있어 콜백 방식보다 단순하다.
 - 소유: `InputReader`(`GameManager` 오브젝트)가 인스펙터의 `actions`에 에셋을 받아 `OnEnable`에서 `Enable()`, `OnDisable`에서 `Disable()`한다. `GameManager`·`DropController`는 `InputReader`를 참조만 한다.
 - 일시정지 중·게임오버 후에는 `Aim`·`Drop`을 무시한다. 일시정지 중에는 `Pause`만 받는다. 맵을 나누기보다는 상태 확인으로 처리한다(액션이 3개뿐이므로).
-- 일시정지 메뉴와 결과창의 "다시하기" 버튼, 아이템 버튼은 입력 액션이 아니라 uGUI 버튼이다. EventSystem에 `InputSystemUIInputModule`을 쓴다. UI 위를 클릭할 때 드롭이 같이 일어나지 않도록 `EventSystem.current.IsPointerOverGameObject()`로 거른다.
+- 일시정지 메뉴와 결과창의 "다시하기" 버튼, 아이템 버튼은 입력 액션이 아니라 uGUI 버튼이다. EventSystem에 `InputSystemUIInputModule`을 쓴다. UI 위를 클릭할 때 드롭이 같이 일어나지 않도록 `DropController`가 포인터 위치로 `EventSystem.current.RaycastAll`을 해서 맞은 UI가 있으면 거른다.
 - 재시작은 씬을 다시 로드한다.
 
 ## 슬라임 프리팹
@@ -97,12 +102,16 @@ Slime_T03 (루트)
 1. **접점 모으기**: 직전 스텝의 충돌 콜백에서 접점마다 중심→접점 방향과 눌림 양을 모은다.
    - 착지(`OnCollisionEnter2D`): 법선 방향 상대 속도가 `minImpactSpeed`(1m/s) 이상이면 `(1 + 속도 × impactWeightPerSpeed) × pressPerWeight`. 빠르게 떨어질수록 그 순간 더 무거운 것처럼 본다.
    - 무게(`OnCollisionStay2D`): 접촉 힘(`normalImpulse / fixedDeltaTime`) / 자기 무게 × `pressPerWeight`.
-   - 접점 방향을 향한 정도(`contactSharpness` 거듭제곱)만큼 꼭짓점이 받는다.
+   - 한 충돌의 여러 접점은 충격량으로 가중 평균해 물체당 접촉면 하나로 합친다. 눌림 양은 `limit × (1 − e^(−x/limit))`로 최대값에 부드럽게 포화시킨다.
+   - 접촉 평면(중심에서 `1 − 눌림` 거리)을 넘어간 꼭짓점만 그 평면까지 깎아, 닿은 쪽은 평평하고 나머지는 둥근 윤곽을 남긴다.
 2. **착지 눌림 (`impact`)**: 그 스텝에 바로 들어가고(`maxImpactPress`까지), `impactRecoverTime`에 걸쳐 0으로 줄어든다. 한 번만 들어오는 값이라 닿아 있어도 줄어든다. 잠든 물체도 착지 눌림이 남아 있으면 마저 돌아온다.
-3. **무게 눌림 (`press`)**: 받는 힘을 `maxPress`로 자른 것이 목표다. 들어갈 때는 `pressTime`(0.3초)에 걸쳐 점점 들어간다. 돌아올 때는 `recoverTime`에 걸치되, 접점과 45° 안쪽(`touchFacing` 0.7)에 있어 아직 닿아 있는 꼭짓점은 돌아오지 않는다. 닿은 채로 다시 부풀면 상대를 밀어 내고 그 힘으로 또 눌리기를 반복해, 큰 슬라임이 작은 슬라임에 계속 밀려났다(#63, 실험: 5초 뒤에도 0.3m/s → 수정 후 1초 안에 정지).
-4. **적용**: 꼭짓점 반지름 `기준 반지름 × (1 − max(무게 눌림, 착지 눌림))`으로 `PolygonCollider2D.SetPath`와 `Blob` 메시를 갱신한다. 잠든(멈춘) 물체는 충돌 콜백이 오지 않으므로 모양을 그대로 둔다.
+3. **무게 눌림 (`press`)**: 받는 힘에서 구한 깊이가 목표다. 들어갈 때는 `pressTime`(0.3초), 돌아올 때는 `recoverTime`(0.3초) 시간 상수로 지수적으로 따라간다. 바닥에 닿아 있는 동안에도 하중이 줄면 복원한다. 잠든 물체는 목표를 바꾸지 않는다.
+4. **적용**: 꼭짓점 반지름 `기준 반지름 × (1 − max(무게 눌림, 착지 눌림))`으로 `PolygonCollider2D.SetPath`를 갱신한다(바뀐 꼭짓점이 없으면 건너뜀). 잠든(멈춘) 물체는 착지 눌림이 남아 있지 않으면 계산을 건너뛴다.
+5. **외형 부풂**: `Blob` 메시만 눌린 양(합)에 비례해 최대 8% 부풀린다. 눌린 꼭짓점 근처는 부풀지 않는다. 콜라이더는 부풀지 않으므로 이웃을 밀어내지 않는다.
+6. **시선**: `LateUpdate`에서 `Piece.GazeTarget`(`GameManager.LastDropped`)을 향하는 로컬 방향을 `MaterialPropertyBlock`의 `_Gaze`로 넘겨 눈동자가 마지막 드롭 슬라임을 본다.
 
-- 이전 방식(#60)은 늘어짐·면적 유지·이웃 경계선·벽 레이캐스트로 주변 모양에 맞춰 크게 퍼졌다. 변형이 과하고 코드가 복잡해 접점 눌림만 남겼다(#63). 바깥으로 부풀지 않으므로 이웃 경계 계산 없이도 밀쳐 내지 않는다.
+- 이전 방식(#60)은 늘어짐·면적 유지·이웃 경계선·벽 레이캐스트로 주변 모양에 맞춰 크게 퍼졌다. 변형이 과하고 코드가 복잡해 접점 눌림만 남겼다(#63). 충돌 모양은 바깥으로 부풀지 않으므로 이웃 경계 계산 없이도 밀쳐 내지 않는다.
+- 벽 뚫림 방지(`ContainerBounds`, 바구니에 붙음): 머지로 커진 슬라임은 `ClampInside`로 벽·바닥 안쪽에 맞춰 생성하고, 매 물리 스텝 중심이 벽 속에 들어간 슬라임을 안쪽 면으로 되돌리며 바깥 방향 속도를 없앤다. 벽 바깥에 이미 있던(넘친) 슬라임은 `escapeMargin`으로 구분해 건드리지 않는다. 벽은 흔들기·확장으로 움직이므로 Rigidbody 자세에서 매번 다시 계산한다.
 - 드롭 x 범위 제한·게임오버 판정에는 변형된 모양이 아니라 기준 반지름(`Piece.Radius`)의 원을 쓴다.
 
 ### 구르기
@@ -139,7 +148,7 @@ Slime_T03 (루트)
 
 기획: [최고 점수](game-design.md#최고-점수), [사운드](game-design.md#사운드).
 
-판이 바뀌어도, 게임을 껐다 켜도 유지할 값은 모두 `PlayerPrefs`에 둔다. 값이 바뀔 때마다 바로 `Save()`한다. 키 문자열은 상수 한 곳(`SaveKeys`, 첫 저장 값을 넣을 때 만든다)에 모은다.
+판이 바뀌어도, 게임을 껐다 켜도 유지할 값은 모두 `PlayerPrefs`에 둔다. 키 문자열은 쓰는 클래스 안의 상수로 둔다(`BestScoreStore.Key`, `AudioManager.BgmKey`·`SfxKey`). 최고 점수는 갱신할 때 바로 `Save()`한다. 볼륨은 슬라이더를 움직이는 동안 `SetFloat`만 하고, 볼륨 패널이 닫힐 때·앱이 일시정지될 때·종료 버튼·`AudioManager` 파괴 때 한 번에 `Save()`한다.
 
 | 키 | 타입 | 기본값 | 쓰는 곳 |
 | --- | --- | --- | --- |
@@ -148,8 +157,8 @@ Slime_T03 (루트)
 | `SfxVolume` | float (0~1) | 0.8 | `AudioManager` (#42) |
 
 - 골드는 저장 데이터가 아니다(`PlayerPrefs`에 두지 않음). `GoldManager` (`GameManager` 오브젝트): `ScoreChanged`를 받을 때마다 그 판 누적 지급량이 `floor(score × rate)`(0.15, 인스펙터에서 조정)가 되도록 차이만큼 바로 더한다(#118). `GameEnded`를 받으면 `Earned(이번 판 합계, 보유)`를 알린다. 아이템 구매 때 `TrySpend(가격)`으로 뺀다. 보유 골드가 바뀌면 `GoldChanged`를 알린다. 보유 골드는 정적 값이라 씬이 바뀌어도 유지되고 게임을 끄면 0이 된다(플레이 시작 때 `RuntimeInitializeOnLoadMethod`로 0으로 초기화). 타이틀처럼 `GameManager`가 없는 씬에서는 정적 `GoldManager.Held`로 읽는다.
-- `BestScoreStore`: `GameEnded`를 받아 점수가 더 크면 갱신하고, 이번 판의 갱신 여부를 반환한다. 게임 오버에서만 팡파르를 예약한다. 결과창 표시는 #41에서 연결한다.
-- 타이틀 씬에는 `GameManager`가 없으므로, 최고 점수는 저장 데이터를 읽는 정적 접근(또는 씬에 상관없이 쓰는 작은 저장 클래스)으로 읽는다.
+- `BestScoreStore`(정적 클래스): `GameAudio`가 `GameEnded`를 받으면 `UpdateIfHigher(score)`를 불러 점수가 더 크면 갱신하고, 이번 판의 갱신 여부를 받는다. 게임오버였고 갱신했으면 결과음 뒤에 팡파르를 예약한다. 최고 점수를 화면에 표시하는 곳은 없다.
+- 슬라임 도감(`SlimeJournal.Current`)과 안내 표시 여부도 저장하지 않는다. 정적 값이라 실행 중에만 유지되고, 플레이 시작 때 `RuntimeInitializeOnLoadMethod`(SubsystemRegistration)로 새로 만든다.
 
 ## 사운드 (`AudioManager`)
 
@@ -160,8 +169,10 @@ Slime_T03 (루트)
 - 슬라이더 값(0~1)은 `Mathf.Log10(v) * 20` dB로 바꿔 넣는다. 0이면 −80 dB(음소거).
 - BGM: 루프 `AudioSource` 하나(`BGM` 그룹).
 - 효과음: `SFX` 그룹 `AudioSource` 몇 개를 돌려 쓰며 `PlayOneShot`. 게임 효과음은 최대 3개까지 재생하며, 버튼은 별도 채널을 사용한다.
-- 머지 효과음 피치: 단계 0 → 1.2, 단계 15 → 0.7로 선형.
-- 재생 시점은 이벤트 구독으로 연결한다. 드롭·머지 → `Dropped`·`Merged`, 게임오버 → `StateChanged`(`GameOver`), 신기록 → 결과창, 아이템 → 각 아이템 발동, 버튼 → 공통 버튼 컴포넌트.
+- 머지 효과음 피치: 단계 0 → 1.2, 최고 단계(10) → 0.7로 선형.
+- 재생 시점은 이벤트 구독으로 연결한다. 드롭·머지 → `Dropped`·`Merged`, 게임오버·신기록 → `GameEnded`(상태가 `GameOver`일 때만), 아이템 → `ItemShop.ShakeStarted`·`ExpandStarted`, 새 슬라임 등장 → `HighTierShowcase.Shown`, 버튼 → 공통 `ButtonSound` 컴포넌트(코드로 만든 안내 창 버튼에도 붙임).
+- `GameAudio`는 `AudioManager` 프리팹에 같이 붙어 씬을 넘어 살아남으므로, `SceneManager.sceneLoaded`마다 이전 구독을 풀고 새 씬의 `GameManager`·`ItemShop`·`HighTierShowcase`를 찾아 다시 구독한다.
+- `PlayEffect`는 빈 채널이 없으면 소리를 생략한다. `PlayImportant`(등장음)는 빈 채널이 없으면 첫 채널을 끊고 재생한다. `PlayResult`는 남은 효과음을 모두 멈추고 BGM 볼륨을 0.18로 줄인 뒤 결과음을 재생하고, 팡파르는 `PlayScheduled`로 결과음 길이만큼 뒤에 예약한다. `StopEffects`(씬 로드 때)가 BGM 볼륨을 1로 되돌린다.
 - 일시정지가 `Time.timeScale = 0`이어도 `AudioSource`는 계속 재생되므로 BGM·버튼 소리는 그대로 난다. `AudioListener.pause`는 쓰지 않는다.
 - 볼륨 패널(`VolumePanel`)은 프리팹 하나로 만들어 타이틀과 일시정지 메뉴에 같이 쓴다.
 - `GameAudio`는 게임 씬에서 드롭·머지와 구매 성공 이벤트를 구독한다. 머지 피치 배율은 새 단계에 따라 1.2에서 0.7까지 낮춘다. 결과음은 연쇄 효과음을 중단하고 재생한다. 씬이 바뀌면 남은 게임 효과음과 예약을 취소한다.
@@ -192,8 +203,7 @@ Slime_T03 (루트)
 
 ### 고단계 등장 연출 (`HighTierShowcase`)
 
-- Canvas의 GameGuide는 첫 안내와 도감 바를 표시한다. GameState.Guide에서는 물리·드롭·구매가 정지한다. Canvas의 HelpButton과 JournalBar는 씬에서 직접 배치한다. 첫 신규 등록 연출이 끝나면 4초 동안 아이콘 줄 위에 사용법을 표시한다.
-- SlimeJournal.Current는 실행 중에만 발견 단계와 안내 여부를 유지하고 SubsystemRegistration에서 초기화한다. 초기값 7은 파랑·보라·흰색이다. GameManager.Discovered를 구독한 HighTierShowcase가 새 단계만 큐에 넣고, minTier(기본 5)부터 DiscoveryBurst로 별빛을 더한다.
+- `SlimeJournal.Current`는 실행 중에만 발견 단계(비트마스크)와 안내 여부를 유지하고 SubsystemRegistration에서 초기화한다. 초기값 `0b111`은 파랑·보라·흰색이다. `GameManager.Merge`가 `Journal.Register`로 처음 등록된 단계에만 `Discovered`를 내고, 이를 구독한 `HighTierShowcase`가 큐에 넣는다. `minTier`(기본 5, 미러볼)부터 `DiscoveryBurst`(코드로 생성한 14갈래 광선 스프라이트가 회전하고 반짝이 별 22개가 맥동)를 더한다. 게임 방법·도감 창은 `GameGuide`([게임 상태와 이벤트](#게임-상태와-이벤트))가 맡는다.
 - 시작하면 `GameManager.Showcasing`을 켜고 `Time.timeScale`을 0으로 둔다. 물리·머지·파티클·카메라 흔들림이 멈추고, 연출은 `Time.unscaledDeltaTime`으로 진행한다. `Showcasing` 동안 `TogglePause`는 무시하고, `DropController`는 드롭하지 않으며, `ItemShop` 버튼은 비활성이다. 끝나면 `Showcasing`을 끄고 `timeScale`을 1로 돌린다.
 - 순서: 정지 0.12초(`freezeTime`) → 어두운 막이 0.2초 동안 알파 0.5까지 → 슬라임이 0.35초 동안 ease-out-back(넘침 1.6)으로 0에서 지름 7까지 커짐 → 나타나고 1.2초(`showTime`) 뒤 0.15초 동안 작아지며 사라짐 → 큐에 남은 단계가 있으면 막을 유지한 채 다음 슬라임, 없으면 막이 0.2초 동안 사라짐.
 - 나타나고 0.2초(`skipDelay`)가 지나면 `InputReader.DropPressed`로 바로 사라지는 단계로 넘긴다.
@@ -251,10 +261,10 @@ Slime_T03 (루트)
 | --- | --- | --- | --- |
 | 단계별 프리팹·점수 | `PieceConfig` | [슬라임 단계](game-design.md#슬라임-단계) 표 | 단계 정의 |
 | 단계별 반지름·외형 | 각 슬라임 프리팹 | [슬라임 단계](game-design.md#슬라임-단계) 표 | `Piece` 기준 반지름, 다각형 콜라이더, Visual 자식 |
-| 무게 눌림 | `SlimeDeform` (베이스 프리팹) | 최대 0.3, 무게 1배당 0.12, 눌림 0.3초, 복원 0.3초, 접점 집중도 4 | 받는 힘만큼 찌그러지는 정도와 속도 |
+| 무게 눌림 | `SlimeDeform` (베이스 프리팹) | 최대 0.3, 무게 1배당 0.12, 눌림 0.3초, 복원 0.3초 | 받는 힘만큼 찌그러지는 정도와 속도 |
 | 착지 눌림 | `SlimeDeform` (베이스 프리팹) | 속도 1m/s당 무게 +0.3배, 1m/s 미만 무시, 최대 0.45, 복원 0.2초 | 떨어질 때 한 번 팍 찌그러지는 정도 |
 | `dropStages` | `PieceConfig` | 시작 40·30·30, 4단계 머지 35·30·25·10, 6단계 머지 30·25·20·15·10, 8단계 머지 25·25·20·15·10·5, 10단계 머지 20·20·20·15·12·8·5 | 드롭 확률 단계 |
-| `dropCooldown` | `DropController` | 0.2초 | 드롭 간격 |
+| `dropCooldown` | `DropController` | 0.5초 | 드롭 간격 |
 | 컨테이너 치수 | 씬 | [컨테이너 치수](game-design.md#컨테이너-치수-임시값) 표 | 역사다리꼴 크기 |
 | 골드 비율 | `GoldManager` | 0.15 | 판 점수 → 골드 (머지마다 실시간 지급) |
 | 아이템 가격 | `ItemConfig` | 흔들기 2,000, 가로 확장 5,000, 세로 확장 5,000 | 골드 소모량 |
@@ -270,6 +280,7 @@ Slime_T03 (루트)
 | 머지 파티클 개수·크기·속도 | `MergeEffects` | 10 + 단계 × 3, 반지름 × 0.3, 반지름 × 3.5m/s, 0.5초 | 단계별 파티클 세기 |
 | 흔들림 기준 단계·진폭·시간 | `CameraShake` | 5단계(미러볼) 이상, 0.1 ~ 0.25, 0.25초 | 고단계 머지 카메라 흔들림 |
 | 고단계 등장 기준 단계·시간·크기 | `HighTierShowcase` | 검정부터 최초 등록 시 1회, 미러볼부터 별빛, 문구 폭 7.5·간격 0.4, 정지 0.12초, 표시 1.2초, 넘김 0.2초 후, 지름 7, 막 알파 0.5 | 고단계 등장 연출 |
+| 장면 전환 시간 | `SceneTransition` (코드 상수) | 덮기 0.52초, 최소 유지 0.30초, 걷기 0.40초 | 씬 전환 슬라임 |
 
 ## 현재 구현과의 차이
 
@@ -280,14 +291,14 @@ Slime_T03 (루트)
 | 단계 데이터 | `PieceConfig.Tier` = 프리팹, 점수. 드롭 확률은 `PieceConfig.dropStages` | `PieceConfig.Tier` = 프리팹, 점수 |
 | 외형 | 0~10단계 전용 스프라이트와 5단계(미러볼) 이상 발광(#44). 발광은 `SlimeDeform`이 몸체 윤곽에 붙인 링 메시(`BlobGlow`, 마스크 `FX/GlowMask`)로 그려 변형을 따라감. 링은 4겹 단면(윤곽에서 폭의 0·35·70·100% 위치, 세기 1·0.8·0.35·0)으로 윤곽 근처를 진하게 유지함. 폭 `glowWidth`(기준 반지름 대비 0.17, 0.26, 0.38, 0.53, 0.74, 1.00)와 세기(`Glow` 스프라이트 색·알파 0.80~1.00, 10단계는 노랑)는 단계 프리팹에서 단계마다 키움(#96). 맥동 없음. NEXT·드롭 미리보기는 `Glow` 스프라이트 그대로 | 단계별 슬라임 외형(무지개·미러볼 포함) |
 | 드롭 확률 | `dropStages` 단계별 가중치. `GameManager.HighestMerged`(그 판에서 머지로 만든 최고 단계)가 `unlockTier` 이상인 마지막 단계를 `DropController`가 다음 슬라임을 뽑을 때 적용(#111). 시작 0~2단계 40·30·30 → 4단계 머지 0~3단계 35·30·25·10 → 6단계 머지 0~4단계 30·25·20·15·10 → 8단계 머지 0~5단계 25·25·20·15·10·5 → 10단계 머지 0~6단계 20·20·20·15·12·8·5 | 판 진행에 따라 드롭 후보 해금 |
-| 입력 | Input Actions 에셋 `MergeDropInput`(Aim, Drop, Pause)을 `InputReader`가 직접 참조(C# 클래스 생성 끔). Pause는 `GameManager`가 읽어 일시정지 토글. EventSystem은 `InputSystemUIInputModule`, `DropController`는 `IsPointerOverGameObject()`로 UI 위 클릭을 드롭에서 거름. | Input Actions 에셋 (Aim, Drop, Pause) |
-| 게임 상태 | `GameState`(Playing, Paused, GameOver)와 `StateChanged`·`ScoreChanged`·`GameEnded` 이벤트, UI는 `ScoreView`·`GameOverView`·`PauseView`가 구독. Esc·상단 일시정지 버튼으로 `Playing` ↔ `Paused` 전환(`timeScale` 0), 일시정지 메뉴("재개"·"다시하기") | Pause 액션·일시정지 메뉴로 `Playing` ↔ `Paused` 전환 |
-| 재시작 | 일시정지 메뉴·결과창(점수 표시)의 "다시하기" 버튼으로만, 씬 다시 로드. 결과창의 최고 점수 표시는 #41에서 추가 | 일시정지 메뉴·결과창의 "다시하기" 버튼으로만 |
+| 입력 | Input Actions 에셋 `MergeDropInput`(Aim, Drop, Pause)을 `InputReader`가 직접 참조(C# 클래스 생성 끔). Pause는 `GameManager`가 읽어 일시정지 토글. EventSystem은 `InputSystemUIInputModule`, `DropController`는 `EventSystem.RaycastAll`로 UI 위 클릭을 드롭에서 거름. 장면 전환 중에는 입력 무시. | Input Actions 에셋 (Aim, Drop, Pause) |
+| 게임 상태 | `GameState`(Playing, Paused, GameOver, Guide)와 `StateChanged`·`ScoreChanged`·`GameEnded`·`Discovered` 이벤트, UI는 `ScoreView`·`GameOverView`·`PauseView`·`GameGuide`가 구독. Esc·상단 일시정지 버튼으로 `Playing` ↔ `Paused` 전환(`timeScale` 0), 일시정지 메뉴("재개"·"다시하기"·"타이틀로"). 게임 방법·도감 창은 `Guide`(#120, #121) | Pause 액션·일시정지 메뉴로 `Playing` ↔ `Paused` 전환 |
+| 재시작 | 일시정지 메뉴·결과창의 "다시하기" 버튼으로만, 슬라임 장면 전환으로 씬 다시 로드 | 일시정지 메뉴·결과창의 "다시하기" 버튼으로만 |
 | 질량 | 콜라이더 density 1(Variant 오버라이드 없음), `SlimeDeform`이 기준 원 면적 × density로 질량 고정(Use Auto Mass 대신), 물리 재질 `Data/Slime.physicsMaterial2D`(bounciness 0, friction 0.4). 질량 ∝ 반지름² | 밀도 동일(Use Auto Mass), 질량 ∝ 반지름² |
 | 단계 점수 | 0~10단계 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 (연쇄 보너스 없음) | 0단계 32부터 2배 |
 | 0~5단계 외형 | 파랑, 보라, 흰색, 검은색(밝은 테두리), 무지개(각도별 색상환), 미러볼(타일 격자) | 파랑, 보라, 흰색, 검은색, 무지개, 미러볼 |
 | 물리 | 꼭짓점 24개 `PolygonCollider2D`(`Body` 자식)와 같은 모양의 메시. `SlimeDeform`이 착지 속도로 한 번 팍(최대 45%), 그 뒤 받는 힘(무게)만큼 점점(최대 30%) 접점 쪽 꼭짓점을 안으로 누름(부풀지 않음). 바운스 0, Angular Damping 0.5로 구름(외형도 회전). 달라붙기 없음 | 튀지 않고 굴러가며, 착지 때 팍 찌그러지고 쌓일수록 무게로 점점 찌그러짐(콜라이더도 같은 모양) |
-| 드롭 쿨다운 | 0.5초. 생성 위치가 겹치면 공간이 생길 때까지 드롭 제한(#72) | 0.2초 |
+| 드롭 쿨다운 | 0.5초. 생성 위치가 겹치면 공간이 생길 때까지 드롭 제한(#72) | 0.5초 (#11에서 0.2초를 검토했으나 0.5초 유지) |
 | 컨테이너 | 윗면이 열린 역사다리꼴(위 9, 아래 6, 높이 6.5, 벽 두께 0.5, 기울기 약 13°). 벽·바닥은 Kinematic `Rigidbody2D`. 가로 확장 후 위 12, 아래 9. 세로 확장 후 높이 9.5 | 윗면이 열린 역사다리꼴(위 9, 아래 6, 높이 6.5) |
 | 드롭 x 범위 | 화면 좌우 끝에서 반지름만큼 제한 (`DropController`가 카메라 영역 기준으로 계산) | 화면 좌우 끝에서 반지름만큼 제한 |
 | 화면 | 세로 9:16. 카메라 정사영 크기 15, 중심 (0, 5.5)(컨테이너가 화면 폭의 약 60%). `CanvasScaler` 기준 해상도 1080×1920, Expand 모드(세로 9:16, 가로 16:9·16:10에서 기준 영역 확보). 점수와 골드는 왼쪽 위, 다음 슬라임은 왼쪽 중앙, 일시 정지는 오른쪽 위 | 세로 9:16, 아이템 버튼은 컨테이너 아래 여백 |
@@ -295,8 +306,8 @@ Slime_T03 (루트)
 | 골드·아이템 | 플레이 중 점수가 오를 때마다 누적 점수의 15% 골드 실시간 지급(#118), 저장하지 않음(게임을 끄면 0), 상단·결과창 표시 (`GoldManager`). 흔들기 2,000골드(#119). 입구를 막고 5초 동안 이동하며 화면도 흔들리고 드롭 차단. 슬라임 높이와 상관없이 사용 가능(#100). 가로 확장 5,000골드, 세로 확장 5,000골드(#119), 각각 판당 1회. 흔들기·확장은 동시에 실행할 수 없음 | 판 점수의 15% 골드 실시간 지급, 흔들기·컨테이너 확장 |
 | 게임오버 | 기준 반지름 원이 카메라 영역과 전혀 겹치지 않으면 즉시 (`GameManager.CheckOffscreen`, 상하좌우 모두) | 기준 반지름 원이 화면 밖으로 완전히 벗어나면 즉시 |
 | 머지·드롭 이벤트 | `GameManager`의 `Merged`(머지 후 새 단계·위치)·`Dropped`(`DropPiece`로 드롭 시 단계·위치). `GameAudio`가 두 이벤트를 구독 | `Merged`·`Dropped` 이벤트 |
-| 화면 흐름 | `Title`(보유 골드·시작) → `Game`, 결과창·일시정지에서 타이틀 복귀 | `Title` → `Game` 씬, 결과창·일시정지 메뉴에 "타이틀로" |
-| 최고 점수 | 신기록 소리 판정을 위한 저장과 비교 구현. 타이틀·결과창 표시는 #41에서 진행 | `PlayerPrefs` 저장, 타이틀·결과창 표시, 갱신 시 "NEW!" |
+| 화면 흐름 | `Title`(보유 골드·시작·종료 확인창 #125) → `Game`, 결과창·일시정지에서 타이틀 복귀. 씬 전환은 슬라임이 화면을 덮는 `SceneTransition`(#124) | `Title` → `Game` 씬, 결과창·일시정지 메뉴에 "타이틀로" |
+| 최고 점수 | `PlayerPrefs` 저장과 비교, 게임오버 때 갱신하면 신기록 팡파르. 화면 표시 없음 | `PlayerPrefs` 저장, 신기록 팡파르 |
 | 사운드 | 공용 AudioManager·MainMixer, 타이틀·일시정지 볼륨 패널과 설정 저장(#42). 공통 루프 1곡 및 효과음 7종 연결(#43) | BGM·효과음, AudioMixer, 볼륨 슬라이더(타이틀·일시정지) |
 | 아트 | 시선 추적과 원소 셰이더를 적용한 11단계 슬라임(#88, #99), 파란 바구니와 밤하늘 모눈 배경(#45), 타이틀·HUD·버튼·패널은 Jua SDF와 `TextMeshProUGUI`(#46) | 초안 기반 최종 아트, `TextMeshProUGUI` |
 | 머지 연출 | 새 슬라임 몸체 팝(1.2배 → 1, 0.15초), 단계 색 파티클(단계가 높을수록 크고 많음), "+점수" 팝업(0.6초, 0.5 상승) (`MergeEffects`, #47) | 팝·파티클·점수 팝업 |
@@ -305,6 +316,8 @@ Slime_T03 (루트)
 | 빌드 | Windows x64 로컬 프로필 `SlimeDropWindows`, Slime Drop! 0.1.0, Title → Game, 540×960 고정 창, 앱 아이콘 적용. 결과물은 `Builds/Windows/`에 생성 | Windows 로컬 빌드 (#49) |
 
 ## 다음 변경 계획
+
+아래 1~26번은 모두 완료되어 이슈가 닫혔다(4번 #11은 0.5초 유지로 닫힘, 18번 최고 점수는 표시 없이 저장·팡파르만 구현). 남은 계획은 GitHub 프로젝트 보드에서 관리한다. 아래 목록은 진행 기록으로 남겨 둔다.
 
 플레이 테스트(`docs/playtest-notes.md`)와 기획 문서의 목표 설계에서 나온 항목. 진행 상황과 순서(선행 이슈)는 각 이슈와 마일스톤(1~15번 M2(단 4번 #11은 M4), 16~23번 M3, 24~26번 M4)에서 관리한다.
 
