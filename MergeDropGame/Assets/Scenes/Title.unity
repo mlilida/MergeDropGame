@@ -413,7 +413,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uBCF4\uC720 \uACE8\uB4DC  0"
+  m_text: "\uBCF4\uC720 \uACE8\uB4DC 0"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: eb15430c46b427b40aac4f25dcd14d20, type: 2}
   m_sharedMaterial: {fileID: 9188359985516859146, guid: eb15430c46b427b40aac4f25dcd14d20, type: 2}
@@ -422,8 +422,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278190080
-  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:

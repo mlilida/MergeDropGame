@@ -14,12 +14,25 @@ public class DropController : MonoBehaviour
     [Tooltip("들고 있는 슬라임 표시 위치. 이 오브젝트의 y가 드롭 높이")]
     [SerializeField] private Transform dropPoint;
     [SerializeField] private Transform nextPreview;
+    [SerializeField] private RectTransform nextLabel;
     [SerializeField] private float dropCooldown = 0.5f;
     [Tooltip("드롭 표시·미리보기가 슬라임보다 앞에 그려지도록 더하는 정렬 순서")]
     [SerializeField] private int previewSortingOffset = 1;
 
-    // NEXT 프레임의 글자 아래에 발광까지 들어가는 몸체 지름(월드 단위).
-    private const float NextDiameter = 1.65f;
+    // 화면 오버레이의 '다음' 라벨을 기준으로 월드 미리보기를 배치한다.
+    private const float NextDiameter = 164f;
+    private const float NextOffset = 134f;
+
+    private void LateUpdate()
+    {
+        var canvas = (RectTransform)nextLabel.parent;
+        float unitsPerPixel = 2f * cam.orthographicSize / canvas.rect.height;
+        Vector3 offset = nextLabel.localPosition + Vector3.up * NextOffset;
+        Vector3 center = cam.transform.position;
+        center.z = nextPreview.position.z;
+        nextPreview.position = center + offset * unitsPerPixel;
+        nextPreview.localScale = Vector3.one * (NextDiameter * unitsPerPixel);
+    }
 
     private int currentTier;
     private int nextTier;
@@ -125,7 +138,7 @@ public class DropController : MonoBehaviour
         var visual = Instantiate(prefab.Visual, anchor);
         visual.localPosition = Vector3.zero;
         visual.localRotation = Quaternion.identity;
-        visual.localScale = Vector3.one * (anchor == nextPreview ? NextDiameter : prefab.VisualScale);
+        visual.localScale = Vector3.one * (anchor == nextPreview ? 1f : prefab.VisualScale);
         foreach (var sr in visual.GetComponentsInChildren<SpriteRenderer>())
             sr.sortingOrder += previewSortingOffset;
         shown = visual.gameObject;

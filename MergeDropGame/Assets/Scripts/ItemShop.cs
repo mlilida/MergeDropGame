@@ -28,9 +28,10 @@ public class ItemShop : MonoBehaviour
 
     private void OnEnable()
     {
-        SetLabel(shakeButton, $"흔들기 {prices.shakePrice:#,0} G");
-        SetLabel(expandButton, $"가로 확장 {prices.expandPrice:#,0} G");
-        SetLabel(tallExpandButton, $"세로 확장 {prices.tallExpandPrice:#,0} G");
+        SetLabel(shakeButton, $"{prices.shakePrice:#,0}");
+        SetLabel(expandButton, $"{prices.expandPrice:#,0}");
+        SetLabel(tallExpandButton, $"{prices.tallExpandPrice:#,0}");
+        game.StateChanged += OnStateChanged;
         shakeButton.onClick.AddListener(BuyShake);
         expandButton.onClick.AddListener(BuyWide);
         tallExpandButton.onClick.AddListener(BuyTall);
@@ -38,6 +39,7 @@ public class ItemShop : MonoBehaviour
 
     private void OnDisable()
     {
+        game.StateChanged -= OnStateChanged;
         shakeButton.onClick.RemoveListener(BuyShake);
         expandButton.onClick.RemoveListener(BuyWide);
         tallExpandButton.onClick.RemoveListener(BuyTall);
@@ -45,6 +47,14 @@ public class ItemShop : MonoBehaviour
 
     private static void SetLabel(Button button, string text) =>
         button.GetComponentInChildren<TextMeshProUGUI>().text = text;
+
+    private void OnStateChanged(GameState state)
+    {
+        if (state != GameState.GameOver) return;
+        shakeButton.gameObject.SetActive(false);
+        expandButton.gameObject.SetActive(false);
+        tallExpandButton.gameObject.SetActive(false);
+    }
 
     private void LateUpdate()
     {
