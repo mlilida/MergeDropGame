@@ -9,12 +9,17 @@ public class ContainerExpander : MonoBehaviour
     [SerializeField] private BoxCollider2D lid;
     [SerializeField] private SpriteRenderer floorArt;
     [SerializeField, Min(0f)] private float extraWidth = 3f;
-    [SerializeField, Min(0.02f)] private float duration = 0.5f;
+    [SerializeField, Min(0.02f)] private float duration = 1.2f;
 
     private Vector2 leftStart, rightStart;
     private float floorWidth, elapsed;
     public bool Used { get; private set; }
     public bool Active { get; private set; }
+    public Rigidbody2D LeftWall => left;
+    public Rigidbody2D RightWall => right;
+    public BoxCollider2D Floor => floor;
+    /// <summary>벽이 다 벌어져 확장이 끝났을 때 한 번.</summary>
+    public event System.Action Finished;
 
     public void Begin()
     {
@@ -31,6 +36,7 @@ public class ContainerExpander : MonoBehaviour
         if (elapsed >= duration)
         {
             Active = false;
+            Finished?.Invoke();
             return;
         }
 

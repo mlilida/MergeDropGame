@@ -12,6 +12,8 @@ public sealed class GameAudio : MonoBehaviour
     [SerializeField] private AudioClip gameOver;
     [SerializeField] private AudioClip record;
     [SerializeField] private AudioClip showcase;
+    [Tooltip("확장 중 뚝딱거리는 공사 소리. 확장음과 함께 재생한다")]
+    [SerializeField] private AudioClip construct;
 
     private GameManager game;
     private ItemShop shop;
@@ -69,7 +71,11 @@ public sealed class GameAudio : MonoBehaviour
     private void OnMerge(int tier, Vector2 position) =>
         player.PlayEffect(merge, Mathf.Lerp(1.2f, 0.7f, tier / (float)Mathf.Max(1, game.Config.MaxTier)));
     private void OnShake() => player.PlayEffect(shake);
-    private void OnExpand() => player.PlayEffect(expand);
+    private void OnExpand()
+    {
+        player.PlayEffect(expand);
+        player.PlayEffect(construct);
+    }
     // 연쇄 머지 소리가 채널을 다 쓰고 있어도 고단계 등장음은 들려야 한다
     private void OnShowcase(int tier) => player.PlayImportant(showcase);
 
