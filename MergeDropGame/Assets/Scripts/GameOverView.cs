@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// GameManager.StateChanged를 구독해 게임오버 결과창을 켜고 끄고, GameEnded로 최종 점수를,
-/// GoldManager.Earned로 이번 판 획득 골드·보유 골드를 표시한다.
+/// GoldManager.Earned로 이번 판 획득 골드 합계·보유 골드를 표시한다(골드는 플레이 중 이미 지급됨).
 /// "다시 하기" 버튼은 GameManager.Restart로 넘긴다.
 /// root가 꺼져 있어도 구독이 유지되도록 root 바깥(항상 켜진 오브젝트)에 붙인다.
 /// </summary>
@@ -109,6 +109,6 @@ public class GameOverView : MonoBehaviour
     {
         scoreText.text = $"{score:#,0}";
         earnedGoldText.text = $"+{earned:#,0}";
-        totalGoldText.text = $"{balance - reward + earned:#,0}";
+        totalGoldText.text = $"{balance:#,0}";
     }
 }
