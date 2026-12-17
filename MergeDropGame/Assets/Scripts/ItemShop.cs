@@ -11,39 +11,55 @@ public class ItemShop : MonoBehaviour
     [SerializeField] private ContainerShaker shaker;
     [SerializeField] private Button shakeButton;
     [SerializeField] private ContainerExpander expander;
+    [Tooltip("가로 확장")]
     [SerializeField] private Button expandButton;
+    [Tooltip("세로 확장")]
+    [SerializeField] private Button tallExpandButton;
 
     public event System.Action ShakeStarted;
+    /// <summary>가로·세로 확장 모두.</summary>
     public event System.Action ExpandStarted;
 
     private bool Available => game.State == GameState.Playing && !game.Showcasing && !shaker.Active && !expander.Active;
-    private bool CanExpand => Available && !expander.Used && gold.Gold >= prices.expandPrice;
     private bool CanShake => Available && gold.Gold >= prices.shakePrice;
+
+    private bool CanExpand(ExpandKind kind) => Available && !expander.Used(kind) && gold.Gold >= Price(kind);
+    private int Price(ExpandKind kind) => kind == ExpandKind.Wide ? prices.expandPrice : prices.tallExpandPrice;
 
     private void OnEnable()
     {
-        shakeButton.GetComponentInChildren<TextMeshProUGUI>().text = $"흔들기 {prices.shakePrice:#,0} G";
+        SetLabel(shakeButton, $"흔들기 {prices.shakePrice:#,0} G");
+        SetLabel(expandButton, $"가로 확장 {prices.expandPrice:#,0} G");
+        SetLabel(tallExpandButton, $"세로 확장 {prices.tallExpandPrice:#,0} G");
         shakeButton.onClick.AddListener(BuyShake);
-        expandButton.GetComponentInChildren<TextMeshProUGUI>().text = $"확장 {prices.expandPrice:#,0} G";
-        expandButton.onClick.AddListener(BuyExpand);
+        expandButton.onClick.AddListener(BuyWide);
+        tallExpandButton.onClick.AddListener(BuyTall);
     }
 
     private void OnDisable()
     {
         shakeButton.onClick.RemoveListener(BuyShake);
-        expandButton.onClick.RemoveListener(BuyExpand);
+        expandButton.onClick.RemoveListener(BuyWide);
+        tallExpandButton.onClick.RemoveListener(BuyTall);
     }
+
+    private static void SetLabel(Button button, string text) =>
+        button.GetComponentInChildren<TextMeshProUGUI>().text = text;
 
     private void LateUpdate()
     {
         shakeButton.interactable = CanShake;
-        expandButton.interactable = CanExpand;
+        expandButton.interactable = CanExpand(ExpandKind.Wide);
+        tallExpandButton.interactable = CanExpand(ExpandKind.Tall);
     }
 
-    private void BuyExpand()
+    private void BuyWide() => BuyExpand(ExpandKind.Wide);
+    private void BuyTall() => BuyExpand(ExpandKind.Tall);
+
+    private void BuyExpand(ExpandKind kind)
     {
-        if (!CanExpand || !gold.TrySpend(prices.expandPrice)) return;
-        expander.Begin();
+        if (!CanExpand(kind) || !gold.TrySpend(Price(kind))) return;
+        expander.Begin(kind);
         ExpandStarted?.Invoke();
     }
 

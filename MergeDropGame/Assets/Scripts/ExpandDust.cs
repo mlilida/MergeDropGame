@@ -37,12 +37,21 @@ public class ExpandDust : MonoBehaviour
 
     private ParticleSystem particles;
     private float carry;
+    // 기본 컨테이너의 바닥 아랫면~벽 위 끝 높이. 세로 확장 뒤에는 그만큼 더 높이 솟게 한다
+    private float baseSpan;
 
     private void Awake()
     {
         if (expander == null) expander = FindFirstObjectByType<ContainerExpander>();
         particles = CreateParticleSystem();
     }
+
+    private void Start()
+    {
+        if (expander != null && expander.Floor != null) baseSpan = Span();
+    }
+
+    private float Span() => expander.TopY - expander.Floor.bounds.min.y;
 
     private void OnEnable()
     {
@@ -77,11 +86,12 @@ public class ExpandDust : MonoBehaviour
         float x = Random.Range(b.min.x - sideMargin, b.max.x + sideMargin);
         // 가운데서 멀수록 바깥으로 퍼진다
         float side = b.extents.x > 0f ? Mathf.Clamp((x - b.center.x) / (b.extents.x + sideMargin), -1f, 1f) : 0f;
+        float lift = baseSpan > 0f ? Mathf.Max(1f, Span() / baseSpan) : 1f;
         var p = new ParticleSystem.EmitParams
         {
             applyShapeToPosition = false,
             position = new Vector2(x, b.min.y + Random.Range(-0.3f, 0.3f)),
-            velocity = new Vector2(side * sideSpeed * Random.Range(0.5f, 1.2f), riseSpeed * strength * Random.Range(0.6f, 1f)),
+            velocity = new Vector2(side * sideSpeed * Random.Range(0.5f, 1.2f), riseSpeed * lift * strength * Random.Range(0.6f, 1f)),
             startSize = Random.Range(smokeSize.x, smokeSize.y) * strength,
             startLifetime = smokeLifetime * Random.Range(0.75f, 1f),
             startColor = colors.Length > 0 ? colors[Random.Range(0, colors.Length)] : Color.white,

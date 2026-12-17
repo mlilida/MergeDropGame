@@ -24,7 +24,6 @@ public class ContainerShaker : MonoBehaviour
 
     private void Awake()
     {
-        lidDefaultOffset = lid.offset;
         lid.enabled = false;
     }
 
@@ -37,6 +36,8 @@ public class ContainerShaker : MonoBehaviour
         leftStart = left.position;
         rightStart = right.position;
         floorStart = floor.position;
+        // 세로 확장이 뚜껑 기본 위치를 입구 높이로 옮기므로 매번 다시 읽는다
+        lidDefaultOffset = lid.offset;
         elapsed = 0f;
         PlaceLid(pieces);
         lid.enabled = true;
