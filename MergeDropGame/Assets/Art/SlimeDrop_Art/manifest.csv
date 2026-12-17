@@ -1,10 +1,6 @@
 PNG,width,height,notes
-Background/Sketchbook.png,1080,1920,
-Container/Container_Default.png,2304,1632,PPU 192 / pivot (0.5 / 0.117647)
-Container/Container_Expanded.png,2880,1632,PPU 192 / pivot (0.5 / 0.117647)
+Background/Background.png,887,1774,
 FX/GlowMask.png,512,512,
-UI/Buttons/Blue_Pressed.png,768,216,9-slice
-UI/Buttons/Blue.png,768,216,9-slice
 UI/Buttons/Gray.png,768,216,9-slice 96/96/96/96
 UI/Buttons/Green_Pressed.png,768,216,9-slice 96/96/96/96
 UI/Buttons/Green.png,768,216,9-slice 96/96/96/96
@@ -16,10 +12,8 @@ UI/Icons/Coin.png,256,256,
 UI/Icons/Play.png,128,128,
 UI/Icons/Retry.png,128,128,
 UI/Icons/Home.png,128,128,
-UI/Icons/Pause.png,256,256,
 UI/Panels/Dim.png,16,16,
 UI/Panels/Menu.png,768,864,9-slice 64/64/64/64
-UI/Panels/Next.png,320,320,9-slice 64/64/64/64
 UI/Panels/Result.png,768,864,9-slice 64/64/64/64
 UI/Title/SlimeDrop.png,1536,1024,
 UI/Title/NewSlime.png,1536,512,고단계 등장 문구 (Source~/UI/Title/NewSlime.ps1로 생성)

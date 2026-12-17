@@ -57,19 +57,9 @@ Shader "SlimeDrop/Surface"
             else if(band<-.82) c=float3(.29,.32,.42);
             return lerp(c,float3(.17,.19,.24),seam);
         }
-        float3 pattern(float2 p,int k,float t)
+        float3 elementPattern(float2 p,int k,float t)
         {
             float r=length(p);
-            if(k<=8) return pigment(k);
-            if(k==9) return pigment(clamp((int)((.9-p.y+.16*p.x)*3.9),0,6));
-            if(k==10) return mirror(p,t);
-            if(k==11)
-            {
-                float2 q=float2(abs(p.x),p.y);
-                float spot=min(length(q-float2(.43,.72))-.18,length(q-float2(.78,.28))-.15);
-                spot=min(spot,length(p-float2(0,.89))-.22);
-                return lerp(pigment(3),pigment(4),smoothstep(-.01,.01,spot));
-            }
             float2 u=p;
             if(k==12) u+=.038*sin(p.yx*8+float2(-2,1)*t);
             if(k==14) u*=1+.075*sin(9*p.x+3*t)*cos(7*p.y-2*t);
@@ -88,6 +78,21 @@ Shader "SlimeDrop/Surface"
             if(k==13) c=lerp(c*float3(.46,.74,.92),c,smoothstep(-.2,.2,sin(t*1.3)-p.y+.09*sin(12*p.x)));
             if(k==15) c*=smoothstep(.21,.31,r);
             return c;
+        }
+        float3 pattern(float2 p,int k,float t)
+        {
+            float3 color = pigment(k);
+            if(k==9) color = pigment(clamp((int)((.9-p.y+.16*p.x)*3.9),0,6));
+            else if(k==10) color = mirror(p,t);
+            else if(k==11)
+            {
+                float2 q=float2(abs(p.x),p.y);
+                float spot=min(length(q-float2(.43,.72))-.18,length(q-float2(.78,.28))-.15);
+                spot=min(spot,length(p-float2(0,.89))-.22);
+                color = lerp(pigment(3),pigment(4),smoothstep(-.01,.01,spot));
+            }
+            else if(k>=12) color = elementPattern(p,k,t);
+            return color;
         }
         float4 frag(Data i):SV_Target
         {

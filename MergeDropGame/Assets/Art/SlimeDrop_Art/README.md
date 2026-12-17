@@ -2,8 +2,8 @@
 
 ## 게임에서 사용하는 파일
 
-- PNG에는 배경, 컨테이너, 발광 마스크와 UI가 있다. manifest.csv에서 이미지 크기와 임포트 설정을 확인한다.
-- Container_Default와 Container_Expanded는 바닥 중앙을 피벗으로 사용한다. 두 이미지는 192 PPU로 맞춘다.
+- PNG에는 배경, 발광 마스크와 UI가 있다. 플레이 화면의 버튼과 골드 아이콘은 `Assets/Art/Hud*.png`에 있다. manifest.csv에서 이미지 크기와 임포트 설정을 확인한다.
+- 컨테이너는 `ContainerArt.cs`가 벽과 바닥의 충돌 범위에 맞춰 그린다.
 - UI 문구와 가격은 TextMeshPro로 표시한다. 버튼과 패널은 9-slice를 사용한다.
 - Fonts에는 [배민 주아체](https://github.com/google/fonts/tree/main/ofl/jua)와 라이선스가 있다. 글꼴을 배포할 때 OFL.txt를 함께 둔다.
 
