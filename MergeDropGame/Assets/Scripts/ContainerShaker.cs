@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>벽과 바닥은 물리 스텝에서 이동하고, 자식 스프라이트는 보간된 벽을 따라간다.</summary>
@@ -7,37 +8,56 @@ public class ContainerShaker : MonoBehaviour
     [SerializeField] private Rigidbody2D right;
     [SerializeField] private Rigidbody2D floor;
     [SerializeField] private BoxCollider2D lid;
-    [SerializeField, Min(0.02f)] private float duration = 1f;
+    [SerializeField, Min(0.02f)] private float duration = 5f;
     [SerializeField, Min(0f)] private float amplitude = 0.3f;
     [SerializeField, Min(0f)] private float frequency = 4f;
+    [Tooltip("입구 위로 삐져나온 슬라임이 있을 때 뚜껑을 그 슬라임 윗면보다 이만큼 위에 둔다")]
+    [SerializeField, Min(0f)] private float lidClearance = 0.05f;
 
     private Vector2 leftStart, rightStart, floorStart;
+    private Vector2 lidDefaultOffset;
     private float elapsed;
 
     public bool Active { get; private set; }
+    /// <summary>남은 흔들기 시간(초). 흔들지 않을 때는 0.</summary>
+    public float Remaining => Active ? Mathf.Max(0f, duration - elapsed) : 0f;
 
     private void Awake()
     {
+        lidDefaultOffset = lid.offset;
         lid.enabled = false;
     }
 
-    public bool CanShake(GameManager game)
-    {
-        float rim = floor.position.y + lid.offset.y - lid.size.y * 0.5f;
-        foreach (var piece in game.Pieces)
-            if (!piece.IsMerging && piece.Rigidbody.position.y + piece.Radius > rim)
-                return false;
-        return true;
-    }
-
-    public void Begin()
+    /// <summary>
+    /// 흔들기를 시작한다. 입구 위로 삐져나온 슬라임이 있으면 뚜껑과 겹쳐 세게 튕겨 나가지 않게
+    /// 뚜껑을 가장 높은 슬라임 윗면 위로 올린다.
+    /// </summary>
+    public void Begin(IReadOnlyList<Piece> pieces)
     {
         leftStart = left.position;
         rightStart = right.position;
         floorStart = floor.position;
         elapsed = 0f;
+        PlaceLid(pieces);
         lid.enabled = true;
         Active = true;
+    }
+
+    private void PlaceLid(IReadOnlyList<Piece> pieces)
+    {
+        float halfHeight = lid.size.y * 0.5f;
+        float bottomLocal = lidDefaultOffset.y - halfHeight;
+        float top = float.NegativeInfinity;
+        foreach (var piece in pieces)
+            if (!piece.IsMerging)
+                top = Mathf.Max(top, piece.Rigidbody.position.y + piece.Radius);
+
+        if (!float.IsNegativeInfinity(top))
+        {
+            float needed = floor.transform.InverseTransformPoint(new Vector3(0f, top + lidClearance, 0f)).y;
+            bottomLocal = Mathf.Max(bottomLocal, needed);
+        }
+        lid.offset = new Vector2(lidDefaultOffset.x, bottomLocal + halfHeight);
     }
 
     private void FixedUpdate()
@@ -47,6 +67,7 @@ public class ContainerShaker : MonoBehaviour
         if (elapsed + 0.00001f >= duration)
         {
             lid.enabled = false;
+            lid.offset = lidDefaultOffset;
             Active = false;
             return;
         }

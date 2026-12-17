@@ -2201,6 +2201,9 @@ MonoBehaviour:
   minAmplitude: 0.1
   maxAmplitude: 0.25
   duration: 0.25
+  shaker: {fileID: 1165375092}
+  itemAmplitude: 0.08
+  itemFadeOut: 0.3
 --- !u!1 &527964931
 GameObject:
   m_ObjectHideFlags: 0
@@ -4204,9 +4207,10 @@ MonoBehaviour:
   right: {fileID: 390766548}
   floor: {fileID: 1436629871}
   lid: {fileID: 1436629872}
-  duration: 1
+  duration: 5
   amplitude: 0.3
   frequency: 4
+  lidClearance: 0.05
 --- !u!212 &1165375093
 SpriteRenderer:
   serializedVersion: 2

@@ -18,7 +18,7 @@ public class ItemShop : MonoBehaviour
 
     private bool Available => game.State == GameState.Playing && !shaker.Active && !expander.Active;
     private bool CanExpand => Available && !expander.Used && gold.Gold >= prices.expandPrice;
-    private bool CanShake => Available && gold.Gold >= prices.shakePrice && shaker.CanShake(game);
+    private bool CanShake => Available && gold.Gold >= prices.shakePrice;
 
     private void OnEnable()
     {
@@ -50,7 +50,7 @@ public class ItemShop : MonoBehaviour
     private void BuyShake()
     {
         if (!CanShake || !gold.TrySpend(prices.shakePrice)) return;
-        shaker.Begin();
+        shaker.Begin(game.Pieces);
         ShakeStarted?.Invoke();
     }
 }
