@@ -652,6 +652,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TitleView
   goldText: {fileID: 527964935}
+  config: {fileID: 11400000, guid: 1a4c014277cca5547ba5299447729e63, type: 2}
   startButton: {fileID: 2022504190}
   quitButton: {fileID: 661142191}
   quitDialog: {fileID: 889532786}
@@ -2386,7 +2387,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 94
+  m_fontSize: 78
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1

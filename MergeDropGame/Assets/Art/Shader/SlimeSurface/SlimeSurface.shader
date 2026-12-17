@@ -6,6 +6,7 @@ Shader "SlimeDrop/Surface"
     _Elements ("Elements", 2D) = "white" {}
     _Tier ("Tier", Float) = 0
     _KnockedOut ("Knocked Out", Float) = 0
+    [HideInInspector] _FaceUVScale ("Face UV Scale", Vector) = (1,1,0,0)
     _Gaze ("Gaze", Vector) = (0,0,0,0)
  }
  SubShader
@@ -30,6 +31,7 @@ Shader "SlimeDrop/Surface"
         sampler2D _Elements;
         float _Tier, _KnockedOut;
         float4 _Gaze;
+        float4 _FaceUVScale;
         float3 pigment(int k)
         {
             if(k==0) return float3(231,0,18)/255;
@@ -104,6 +106,7 @@ Shader "SlimeDrop/Surface"
             float3 c=pattern(p,k,_Time.y);
             if(k==8) c=lerp(c,1,smoothstep(.806,.82,r));
             c=lerp(c,ink,smoothstep(.87-aa,.87+aa,r));
+            p *= _FaceUVScale.xy;
             float2 e=float2(abs(p.x)-.31,p.y-.05);
             float2 gaze=_Gaze.xy*float2(sign(p.x),1);
             if(_KnockedOut > .5)
