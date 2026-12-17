@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 /// <summary>
 /// 한 판의 규칙: 조각 생성, 머지, 점수, 게임오버, 일시정지, 재시작.
@@ -71,6 +70,7 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
+        if (SceneTransition.Active) return;
         if (input.PausePressed) TogglePause();
 
         if (State == GameState.Playing) CheckOffscreen();
@@ -207,12 +207,11 @@ public class GameManager : MonoBehaviour
 
     private void LeaveRound(string destination)
     {
-        if (leaving) return;
+        if (leaving || SceneTransition.Active) return;
         leaving = true;
         // 결과창에서는 이미 보상을 지급했다.
         if (State != GameState.GameOver) GameEnded?.Invoke(Score);
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(destination);
+        SceneTransition.Load(destination, config);
     }
 
     private void SetState(GameState state)

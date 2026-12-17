@@ -70,7 +70,7 @@ public class DropController : MonoBehaviour
         // 화면 가장자리에서 보정된 실제 생성 좌표로 표시와 입력을 함께 판정한다.
         bool ready = cooldownLeft <= 0f && HasDropSpace(dropPoint.position);
         heldVisual.SetActive(ready);
-        if (ready && input.DropPressed && !IsPointerOverUI(screen)) DropCurrent();
+        if (ready && !SceneTransition.Active && input.DropPressed && !IsPointerOverUI(screen)) DropCurrent();
     }
 
     private bool HasDropSpace(Vector2 position)
