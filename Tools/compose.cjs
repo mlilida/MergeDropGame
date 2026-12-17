@@ -128,3 +128,11 @@ effect('Showcase',1.05,.42,s=>{
     [60,64,67,72,76].forEach((key,i)=>s.note(.05+.065*i,key,.5,.7));
     [72,76,79,84].forEach(key=>s.note(.38,key,.66,.42,0,'pad'));
 });
+// Container expansion: five alternating hammer knocks across the 1.2 s widening, the last one heavier.
+effect('Construct',1.3,.4,s=>{
+    for(let i=0;i<5;i++){
+        const at=i*.24, last=i===4;
+        s.note(at,i%2?50:45,last?.3:.16,last?1:.75);
+        s.bubble(at,1900,850,.035,last?.7:.5);
+    }
+});

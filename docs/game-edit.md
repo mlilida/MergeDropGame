@@ -237,7 +237,9 @@ Slime_T03 (루트)
 
 기획: [컨테이너 확장](game-design.md#컨테이너-확장).
 
-- 벽을 Kinematic `Rigidbody2D`로 두고 `MovePosition`으로 0.5초 동안 바깥쪽으로 이동시킨다. 벽에 기대 있던 슬라임이 순간이동한 벽에 끼거나 튕기지 않게 하기 위해서다.
+- 벽을 Kinematic `Rigidbody2D`로 두고 `MovePosition`으로 1.2초 동안 바깥쪽으로 이동시킨다. 벽에 기대 있던 슬라임이 순간이동한 벽에 끼거나 튕기지 않게 하기 위해서다.
+- 공사 연기(`ExpandDust`, `Container_Default`에 붙음): 확장 중 바닥 `BoxCollider2D` 아랫면을 따라(양쪽으로 2씩 더 넓게) 무작위 위치에서 지름 2.5~4.5의 연기를 초당 28개 위로 `Emit`해 컨테이너 전체를 덮는다. 가운데서 먼 연기일수록 바깥으로 퍼진다. `ContainerExpander.Finished`에 22개를 1.3배 크기로 한 번 더 터뜨린다. 파티클은 `Art/Circle.png`·URP `Sprite-Unlit-Default`, 회색 `#C9C9C9`·모눈색 `#D8D8D8`·흰색(알파 0.3~0.35, 반투명) 중 무작위, 커지면서 흐려진다. 정렬 순서 6(슬라임·머지 파티클 위). 그림일 뿐이라 슬라임 물리에 영향이 없다.
+- 공사 소리: `GameAudio`가 `ExpandStarted`에 확장음(`Expand.wav`)과 망치 소리(`Construct.wav`, 1.3초)를 함께 재생한다.
 
 ## 조정 가능한 값
 
@@ -256,7 +258,8 @@ Slime_T03 (루트)
 | 아이템 가격 | `ItemConfig` | 흔들기 50, 확장 150 | 골드 소모량 |
 | 흔들기 지속·진폭·진동 수 | `ContainerShaker` | 5초, ±0.3, 초당 4회 | 흔들기 세기 |
 | 흔들기 카메라 진폭·감쇠 | `CameraShake` | 0.08, 마지막 0.3초 | 흔들기 중 화면 흔들림 |
-| 확장 치수·이동 시간 | `ContainerExpander` | 위 12 / 아래 9, 0.5초 | 확장 크기 |
+| 확장 치수·이동 시간 | `ContainerExpander` | 위 12 / 아래 9, 1.2초 | 확장 크기 |
+| 확장 연기 양·크기·속도 | `ExpandDust` | 초당 28개, 끝날 때 22개, 지름 2.5~4.5, 상승 5.5m/s, 수명 1.5초 | 공사 연기 세기 |
 | BGM·효과음 기본 볼륨 | `AudioManager` | 0.8 / 0.8 | 저장값이 없을 때 |
 | 머지 효과음 피치 범위 | `GameAudio` | 0단계 1.2 → 최고 단계(10) 0.7 (`MaxTier` 기준) | 단계별 묵직함 |
 | 효과음 동시 재생 수 | `AudioManager` | 3 | 연쇄 머지 때 겹침 제한 |

@@ -4549,6 +4549,7 @@ GameObject:
   - component: {fileID: 1165375092}
   - component: {fileID: 1165375091}
   - component: {fileID: 1165375095}
+  - component: {fileID: 1165375096}
   m_Layer: 0
   m_Name: Container_Default
   m_TagString: Untagged
@@ -4574,7 +4575,7 @@ MonoBehaviour:
   lid: {fileID: 1436629872}
   floorArt: {fileID: 0}
   extraWidth: 3
-  duration: 0.5
+  duration: 1.2
 --- !u!114 &1165375092
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4690,6 +4691,33 @@ MonoBehaviour:
   floor: {fileID: 1436629870}
   skin: 0.02
   escapeMargin: 0.25
+--- !u!114 &1165375096
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165375090}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0508f448cf5e2834dbb3243e40365a55, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ExpandDust
+  expander: {fileID: 1165375091}
+  particleMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  particleSprite: {fileID: 21300000, guid: 91856f3edb8e041479dde3bc4b64f5c9, type: 3}
+  smokeRate: 28
+  smokeBurst: 22
+  sideMargin: 2
+  smokeSize: {x: 2.5, y: 4.5}
+  riseSpeed: 5.5
+  sideSpeed: 1.5
+  smokeLifetime: 1.5
+  colors:
+  - {r: 0.7882353, g: 0.7882353, b: 0.7882353, a: 0.3}
+  - {r: 0.84705883, g: 0.84705883, b: 0.84705883, a: 0.3}
+  - {r: 1, g: 1, b: 1, a: 0.35}
+  smokeSortingOrder: 6
 --- !u!1 &1197336708
 GameObject:
   m_ObjectHideFlags: 0
