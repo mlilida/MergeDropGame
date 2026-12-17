@@ -5,6 +5,7 @@ Shader "SlimeDrop/Surface"
     [PerRendererData] _MainTex ("Sprite", 2D) = "white" {}
     _Elements ("Elements", 2D) = "white" {}
     _Tier ("Tier", Float) = 0
+    _KnockedOut ("Knocked Out", Float) = 0
     _Gaze ("Gaze", Vector) = (0,0,0,0)
  }
  SubShader
@@ -27,7 +28,7 @@ Shader "SlimeDrop/Surface"
             return o;
         }
         sampler2D _Elements;
-        float _Tier;
+        float _Tier, _KnockedOut;
         float4 _Gaze;
         float3 pigment(int k)
         {
@@ -100,7 +101,23 @@ Shader "SlimeDrop/Surface"
             c=lerp(c,ink,smoothstep(.87-aa,.87+aa,r));
             float2 e=float2(abs(p.x)-.31,p.y-.05);
             float2 gaze=_Gaze.xy*float2(sign(p.x),1);
-            if(k==10)
+            if(_KnockedOut > .5)
+            {
+                float2 q = abs(e);
+                float extent = min(.135, (q.x + q.y) * .5);
+                float crossEye = length(q - extent) - .055;
+                float lip = length(float2(max(abs(p.x)-.155,0),
+                    p.y+.295+min(p.x*p.x,.024)*3.2))-.042;
+                float face = min(crossEye,lip);
+                if(k==8 || k==15)
+                    c=lerp(c,1,mask(face,aa));
+                else
+                {
+                    if(k>=9) c=lerp(c,1,mask(face-.026,aa));
+                    c=lerp(c,ink,mask(face,aa));
+                }
+            }
+            else if(k==10)
             {
                 float lens=length(max(abs(e)-float2(.15,.065),0))-.065;
                 float glasses=min(lens-.055,max(abs(p.x)-.69,abs(e.y-.12)-.04));
@@ -123,8 +140,11 @@ Shader "SlimeDrop/Surface"
                 float brow=length(float2(max(abs(e.x)-.115,0),e.y-.34-anger*e.x))-.029;
                 c=lerp(c,k==8||k==15?float3(1,1,1):ink,mask(brow,aa));
             }
-            float mouth=length(float2(max(abs(p.x)-.13,0),p.y+.31+(k>=12?1:-1)*min(p.x*p.x,.017)*3))-.032;
-            c=lerp(c,k==8||k==15?float3(1,1,1):ink,mask(mouth,aa));
+            if(_KnockedOut <= .5)
+            {
+                float mouth=length(float2(max(abs(p.x)-.13,0),p.y+.31+(k>=12?1:-1)*min(p.x*p.x,.017)*3))-.032;
+                c=lerp(c,k==8||k==15?float3(1,1,1):ink,mask(mouth,aa));
+            }
             #ifndef UNITY_COLORSPACE_GAMMA
             c=GammaToLinearSpace(c);
             #endif

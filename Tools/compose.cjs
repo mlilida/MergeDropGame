@@ -109,7 +109,30 @@ function effect(name,duration,peak,build){
 effect('Drop',.118,.38,s=>s.bubble(0,690,233,.118,1));
 effect('Merge',.26,.43,s=>{s.bubble(0,300,530,.145,.85);s.bubble(.066,465,790,.194,1);});
 effect('Click',.063,.26,s=>{s.note(0,84,.063,1);s.bubble(0,515,365,.045,.6);});
-effect('GameOver',.69,.41,s=>[67,64,60,55].forEach((key,i)=>s.note(i*.12,key,i===3?.33:.21,1)));
+// Descending minor phrase, followed by a low impact and short echoes.
+effect('GameOver',3.35,25100/32767,s=>{
+    const samples = s.channels[0];
+    function hit(start, frequency, gain, decay, bend) {
+        for (let i=Math.round(start*rate); i<samples.length; i++) {
+            const t = i/rate-start;
+            const p = tau*frequency*(t+bend*.26*(1-Math.exp(-t/.26)));
+            const tone = Math.sin(p)+.28*Math.sin(2.004*p)*Math.exp(-4*t)
+                +.16*Math.sin(3.01*p)*Math.exp(-8*t)+.095*Math.sin(5.03*p)*Math.exp(-15*t);
+            samples[i] += gain*(1-Math.exp(-t*90))*Math.exp(-t/decay)*tone;
+        }
+    }
+    for (const [start,hz] of [[0,293.66],[.31,261.63],[.66,220],[1.02,174.61],[1.44,146.83]])
+        hit(start,hz,.34,.46,.025);
+    hit(0,146.83,.13,.82,.005);
+    hit(.66,110,.17,.53,.01);
+    hit(1.44,73.416,.31,.77,.06);
+    hit(1.47,87.31,.13,.7,.015);
+    for (let i=0; i<samples.length; i++) {
+        for (const delay of [3911,6229,8353])
+            if (i>=delay) samples[i]+=.18*samples[i-delay];
+        samples[i]*=Math.min(1,(samples.length-1-i)/16000);
+    }
+});
 effect('Record',1.01,.43,s=>{
     [72,76,79,84,88].forEach((key,i)=>s.note(.105*i,key,.56,1));
     [72,76,79].forEach(key=>s.note(.42,key,.59,.5));

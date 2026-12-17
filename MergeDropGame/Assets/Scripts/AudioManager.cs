@@ -91,6 +91,7 @@ public sealed class AudioManager : MonoBehaviour
     {
         StopEffects();
         if (SfxVolume <= 0f || !ending) return;
+        bgm.volume = 0.18f;
         voices[0].PlayOneShot(ending);
         if (!fanfare) return;
         voices[1].clip = fanfare;
@@ -99,6 +100,7 @@ public sealed class AudioManager : MonoBehaviour
 
     public void StopEffects()
     {
+        if (bgm) bgm.volume = 1f;
         foreach (var source in voices)
         {
             source.Stop();
