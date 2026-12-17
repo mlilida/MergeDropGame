@@ -52,6 +52,9 @@ public class SlimeDeform : MonoBehaviour
 
     private Mesh mesh;
     private Vector3[] meshVertices;
+
+    /// <summary>실제로 그려지는 몸체 메시(발광 포함)의 Transform. 콜라이더가 없어 연출용으로 스케일해도 된다.</summary>
+    public Transform Blob { get; private set; }
     private Mesh glowMesh;
     private Vector3[] glowVertices;
 
@@ -204,6 +207,7 @@ public class SlimeDeform : MonoBehaviour
         var sr = piece.Visual.GetComponentInChildren<SpriteRenderer>();
         var go = new GameObject("Blob");
         go.transform.SetParent(piece.Body, false);
+        Blob = go.transform;
         var mf = go.AddComponent<MeshFilter>();
         var mr = go.AddComponent<MeshRenderer>();
 
