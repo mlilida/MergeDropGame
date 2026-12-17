@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 74710a32411c8f347a82f792d3e72852, type: 3}
   m_Name: ItemConfig
   m_EditorClassIdentifier: Assembly-CSharp::ItemConfig
-  shakePrice: 3000
-  expandPrice: 10000
-  tallExpandPrice: 10000
+  shakePrice: 2000
+  expandPrice: 5000
+  tallExpandPrice: 5000
