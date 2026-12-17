@@ -4,7 +4,7 @@
 
 ![슬라임이 쌓인 바구니와 다음 슬라임, 하단 아이템 버튼이 보이는 플레이 화면](docs/images/play.png)
 
-> 화면과 아이템 가격은 Windows 로컬 빌드 0.1.0 기준입니다. 저장소의 Unity 프로젝트는 버튼 배치와 가격이 다를 수 있습니다.
+> Windows 64비트 · 버전 0.1.0 · 세로 540×960
 
 ## 조작법
 
@@ -13,7 +13,7 @@
 | 마우스 좌우 이동 | 떨어뜨릴 위치 선택 |
 | 플레이 영역 클릭 | 슬라임 한 개 떨어뜨리기 |
 | 오른쪽 위 버튼 또는 Esc | 일시 정지 |
-| 일시 정지 메뉴의 재개 버튼 또는 Esc | 게임 재개 |
+| 일시 정지 메뉴의 계속하기 버튼 또는 Esc | 게임 재개 |
 | 아래쪽 아이템 버튼 클릭 | 골드를 내고 즉시 사용 |
 
 화면의 **다음**을 보고 다음 슬라임이 들어갈 자리도 남겨 두세요. 드롭 간격은 0.5초입니다. 떨어뜨릴 곳이 막혀 있다면 빈 곳으로 마우스를 옮겨 보세요.
@@ -37,7 +37,7 @@
 
 - **빌드 폴더가 있다면** 폴더 안의 `Slime Drop!.exe`를 실행하세요. 실행 파일 옆의 데이터 폴더와 DLL도 함께 있어야 합니다.
 - **저장소를 내려받았다면** 실행 파일은 포함되어 있지 않습니다. Unity Hub에서 저장소 안의 `MergeDropGame` 폴더를 열고 `Assets/Scenes/Title.unity`를 연 뒤 ▶를 누르세요.
-- **실행 파일을 만들려면** Unity의 File → Build Profiles에서 Windows 프로필을 선택하거나 새로 만드세요. Player Settings에서 제품명을 `Slime Drop!`, 창 모드를 Windowed, 해상도를 540×960으로 설정하세요. 씬 순서가 `Title` → `Game`인지 확인하고 Build를 눌러 `MergeDropGame/Builds/Windows/Slime Drop!.exe`로 저장하세요.
+- **실행 파일을 만들려면** Unity의 File → Build Profiles에서 Windows용 `SlimeDropWindows` 프로필을 선택하세요. 씬 순서가 `Title` → `Game`인지 확인하고 Build를 눌러 `MergeDropGame/Builds/Windows/Slime Drop!.exe`로 저장하세요.
 
 ## 크레딧
 
