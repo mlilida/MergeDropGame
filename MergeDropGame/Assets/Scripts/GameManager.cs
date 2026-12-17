@@ -29,6 +29,8 @@ public class GameManager : MonoBehaviour
     public int Score { get; private set; }
     public GameState State { get; private set; } = GameState.Playing;
     public IReadOnlyList<Piece> Pieces => pieces;
+    /// <summary>고단계 머지 연출(HighTierShowcase) 중. 이때는 timeScale 0이고 일시정지·드롭·아이템을 막는다.</summary>
+    public bool Showcasing { get; set; }
 
     /// <summary>상태가 바뀔 때. 인자는 새 상태.</summary>
     public event Action<GameState> StateChanged;
@@ -72,6 +74,8 @@ public class GameManager : MonoBehaviour
     /// <summary>플레이 중이면 일시정지, 일시정지 중이면 재개. 게임오버 후에는 아무것도 하지 않는다.</summary>
     public void TogglePause()
     {
+        // 연출이 timeScale을 쓰는 동안 일시정지가 끼어들면 재개할 때 연출 중에 물리가 다시 돈다
+        if (Showcasing) return;
         if (State == GameState.Playing) Pause();
         else if (State == GameState.Paused) Resume();
     }

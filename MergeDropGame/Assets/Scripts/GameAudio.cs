@@ -11,9 +11,11 @@ public sealed class GameAudio : MonoBehaviour
     [SerializeField] private AudioClip expand;
     [SerializeField] private AudioClip gameOver;
     [SerializeField] private AudioClip record;
+    [SerializeField] private AudioClip showcase;
 
     private GameManager game;
     private ItemShop shop;
+    private HighTierShowcase spotlight;
     private AudioManager player;
 
     private void OnEnable()
@@ -38,6 +40,8 @@ public sealed class GameAudio : MonoBehaviour
         game.Dropped += OnDrop;
         game.Merged += OnMerge;
         game.GameEnded += OnEnd;
+        spotlight = FindFirstObjectByType<HighTierShowcase>();
+        if (spotlight) spotlight.Shown += OnShowcase;
         shop = FindFirstObjectByType<ItemShop>();
         if (!shop) return;
         shop.ShakeStarted += OnShake;
@@ -57,6 +61,8 @@ public sealed class GameAudio : MonoBehaviour
             shop.ShakeStarted -= OnShake;
             shop.ExpandStarted -= OnExpand;
         }
+        if (spotlight) spotlight.Shown -= OnShowcase;
+        spotlight = null;
     }
 
     private void OnDrop(int tier, Vector2 position) => player.PlayEffect(drop);
@@ -64,6 +70,8 @@ public sealed class GameAudio : MonoBehaviour
         player.PlayEffect(merge, Mathf.Lerp(1.2f, 0.7f, tier / (float)Mathf.Max(1, game.Config.MaxTier)));
     private void OnShake() => player.PlayEffect(shake);
     private void OnExpand() => player.PlayEffect(expand);
+    // 연쇄 머지 소리가 채널을 다 쓰고 있어도 고단계 등장음은 들려야 한다
+    private void OnShowcase(int tier) => player.PlayImportant(showcase);
 
     private void OnEnd(int score)
     {

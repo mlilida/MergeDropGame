@@ -16,7 +16,7 @@ public class ItemShop : MonoBehaviour
     public event System.Action ShakeStarted;
     public event System.Action ExpandStarted;
 
-    private bool Available => game.State == GameState.Playing && !shaker.Active && !expander.Active;
+    private bool Available => game.State == GameState.Playing && !game.Showcasing && !shaker.Active && !expander.Active;
     private bool CanExpand => Available && !expander.Used && gold.Gold >= prices.expandPrice;
     private bool CanShake => Available && gold.Gold >= prices.shakePrice;
 

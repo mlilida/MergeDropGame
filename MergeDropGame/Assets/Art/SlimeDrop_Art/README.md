@@ -9,7 +9,7 @@
 
 ## 슬라임
 
-../Shader/SlimeSurface/의 Slime_T00부터 Slime_T15까지 같은 번호의 PNG와 머티리얼을 각 프리팹의 Visual에 연결한다. PNG는 256×256, 256 PPU, 중앙 피벗, Full Rect를 사용한다. 실제 몸체와 얼굴은 SlimeSurface.shader가 그린다. Elements.png의 위쪽은 마그마와 얼음, 아래쪽은 태양과 블랙홀이다. 10~15단계의 외곽 발광은 PNG/FX/GlowMask.png를 별도로 사용한다.
+../Shader/SlimeSurface/의 Slime_T00부터 Slime_T10까지 같은 번호의 PNG와 머티리얼을 각 프리팹의 Visual에 연결한다. PNG는 256×256, 256 PPU, 중앙 피벗, Full Rect를 사용한다. 실제 몸체와 얼굴은 SlimeSurface.shader가 그린다. Elements.png의 위쪽은 마그마와 얼음, 아래쪽은 태양과 블랙홀이다. 5~10단계의 외곽 발광은 PNG/FX/GlowMask.png를 별도로 사용한다.
 
 ## 편집용 원본과 시안
 

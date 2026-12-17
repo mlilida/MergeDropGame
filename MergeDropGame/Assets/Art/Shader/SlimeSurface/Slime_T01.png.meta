@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 9e1fd2bb56fc9824c8111522d9ea6d51
+guid: 5108d8516eb317a409202856b92724aa
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4075159063616262352
-    second: Slime_T01_0
+      213: -888817675552025756
+    second: Slime_T06_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,7 +100,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Slime_T01_0
+      name: Slime_T06_0
       rect:
         serializedVersion: 2
         x: 1
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0d09f06c39fdd8830800000000000000
-      internalID: 4075159063616262352
+      spriteID: 46312a288094aa3f0800000000000000
+      internalID: -888817675552025756
       vertices: []
       indices: 
       edges: []
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Slime_T01_0: 4075159063616262352
+      Slime_T06_0: -888817675552025756
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

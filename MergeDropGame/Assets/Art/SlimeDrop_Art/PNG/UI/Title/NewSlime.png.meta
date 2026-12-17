@@ -1,10 +1,16 @@
 fileFormatVersion: 2
-guid: 42a39a41e853f344798f731cb34934ec
+guid: fa88d40f95e2a3f4c889e45956d2dc98
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8590449223099603520
-    second: Slime_T12_0
+      213: -5368493832678719190
+    second: NewSlime_0
+  - first:
+      213: 5492755928728347274
+    second: NewSlime_1
+  - first:
+      213: -231522369810853131
+    second: NewSlime_2
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -75,7 +81,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -100,13 +106,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Slime_T12_0
+      name: NewSlime_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 1
-        width: 254
-        height: 254
+        x: 37
+        y: 77
+        width: 327
+        height: 353
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +121,52 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 04ad1e3ed08673770800000000000000
-      internalID: 8590449223099603520
+      spriteID: a214f4c7d474f75b0800000000000000
+      internalID: -5368493832678719190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NewSlime_1
+      rect:
+        serializedVersion: 2
+        x: 458
+        y: 69
+        width: 939
+        height: 373
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8226c15a603a3c40800000000000000
+      internalID: 5492755928728347274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NewSlime_2
+      rect:
+        serializedVersion: 2
+        x: 1397
+        y: 85
+        width: 102
+        height: 340
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f21edd91a779ccf0800000000000000
+      internalID: -231522369810853131
       vertices: []
       indices: 
       edges: []
@@ -135,7 +185,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Slime_T12_0: 8590449223099603520
+      NewSlime_0: -5368493832678719190
+      NewSlime_1: 5492755928728347274
+      NewSlime_2: -231522369810853131
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

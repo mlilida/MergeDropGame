@@ -77,6 +77,15 @@ public sealed class AudioManager : MonoBehaviour
         return false;
     }
 
+    /// <summary>빈 채널이 없으면 첫 채널을 끊고라도 재생한다. 연쇄 머지 소리에 묻히면 안 되는 소리용.</summary>
+    public void PlayImportant(AudioClip clip)
+    {
+        if (PlayEffect(clip) || !clip || SfxVolume <= 0f) return;
+        voices[0].Stop();
+        voices[0].pitch = 1f;
+        voices[0].PlayOneShot(clip);
+    }
+
     // 결과음이 연쇄 머지에 밀리지 않게 하고, 팡파르는 종료음의 마지막 박 뒤에 예약한다.
     public void PlayResult(AudioClip ending, AudioClip fanfare)
     {

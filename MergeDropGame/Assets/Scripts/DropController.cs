@@ -27,7 +27,7 @@ public class DropController : MonoBehaviour
     private GameObject heldVisual;
     private GameObject nextVisual;
 
-    private bool CanDrop => manager.State == GameState.Playing && (shaker == null || !shaker.Active);
+    private bool CanDrop => manager.State == GameState.Playing && !manager.Showcasing && (shaker == null || !shaker.Active);
 
     private void Start()
     {
