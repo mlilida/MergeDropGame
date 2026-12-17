@@ -2455,7 +2455,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GoldManager
   manager: {fileID: 553007286}
-  rate: 0.1
+  rate: 0.15
 --- !u!114 &553007290
 MonoBehaviour:
   m_ObjectHideFlags: 0
